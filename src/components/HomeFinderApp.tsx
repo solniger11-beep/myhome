@@ -1,0 +1,580 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import {
+  DEFAULT_CRITERIA,
+  EvaluatedComplex,
+  FilterCriteria,
+  ListingOverride,
+  SeedComplex,
+  UserOverridesStore,
+  WorkplacePoint,
+} from "@/lib/types";
+import { evaluateAllComplexes } from "@/lib/engine/scoring";
+import FilterSidebar from "./FilterSidebar";
+import DetailDrawer from "./DetailDrawer";
+import ApiSettingsPanel from "./ApiSettingsPanel";
+import {
+  Building2,
+  Download,
+  MapPin,
+  Trophy,
+  Award,
+  ListFilter,
+  Settings,
+  Star,
+  Clock,
+  CheckCircle2,
+  Sparkles,
+} from "lucide-react";
+
+const MapView = dynamic(() => import("./MapView"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[460px] rounded-2xl border border-slate-200 bg-slate-100 flex items-center justify-center text-sm text-slate-500">
+      무료 지도(OpenStreetMap) 불러오는 중...
+    </div>
+  ),
+});
+
+type TabKey = "explore" | "best5" | "best20" | "all" | "settings";
+
+const LS_KEY = "homefinder_live_overrides_v1";
+
+interface BootstrapResponse {
+  seed: {
+    generatedAt: string;
+    sourceSummary: string;
+    defaultWorkplaces: { husband: WorkplacePoint; wife: WorkplacePoint };
+    complexes: SeedComplex[];
+  };
+  overrides: UserOverridesStore;
+  environment: {
+    isServerless: boolean;
+    hasMolitKey: boolean;
+    hasOdsayKey: boolean;
+    hasKakaoKey: boolean;
+  };
+}
+
+export default function HomeFinderApp() {
+  const [loading, setLoading] = useState(true);
+  const [complexes, setComplexes] = useState<SeedComplex[]>([]);
+  const [sourceSummary, setSourceSummary] = useState("");
+  const [workplaces, setWorkplaces] = useState<{
+    husband: WorkplacePoint;
+    wife: WorkplacePoint;
+  }>({
+    husband: {
+      label: "광교 SK VIEW 레이크타워",
+      address: "경기도 수원시 영통구 법조로 25",
+      lat: 37.2836,
+      lng: 127.0642,
+    },
+    wife: {
+      label: "순천향대학교 서울병원",
+      address: "서울특별시 용산구 대사관로 59",
+      lat: 37.5338,
+      lng: 127.0044,
+    },
+  });
+  const [overrides, setOverrides] = useState<UserOverridesStore>({
+    listings: {},
+    commutes: {},
+    favorites: [],
+    updatedAt: "",
+  });
+  const [envInfo, setEnvInfo] = useState({
+    isServerless: false,
+    hasMolitKey: false,
+    hasOdsayKey: false,
+    hasKakaoKey: false,
+  });
+
+  const [criteria, setCriteria] = useState<FilterCriteria>(DEFAULT_CRITERIA);
+  const [tab, setTab] = useState<TabKey>("explore");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/bootstrap");
+        const data = (await res.json()) as BootstrapResponse;
+        setComplexes(data.seed.complexes);
+        setSourceSummary(data.seed.sourceSummary);
+        setWorkplaces(data.seed.defaultWorkplaces);
+        setEnvInfo(data.environment);
+
+        // Merge localStorage when running on serverless or if browser has newer edits
+        let merged = data.overrides;
+        try {
+          const saved = window.localStorage.getItem(LS_KEY);
+          if (saved) {
+            const lsParsed = JSON.parse(saved) as UserOverridesStore;
+            if (data.environment.isServerless || !merged.updatedAt) {
+              merged = lsParsed;
+            }
+          }
+        } catch {
+          // ignore localStorage parse errors
+        }
+        setOverrides(merged);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  const persistOverrides = async (
+    next: UserOverridesStore,
+    payload: Record<string, unknown>
+  ) => {
+    setOverrides(next);
+    try {
+      window.localStorage.setItem(LS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage quota
+    }
+    await fetch("/api/overrides", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  };
+
+  const handleSaveListing = async (listing: ListingOverride) => {
+    const next: UserOverridesStore = {
+      ...overrides,
+      listings: { ...overrides.listings, [listing.complexId]: listing },
+      updatedAt: new Date().toISOString(),
+    };
+    await persistOverrides(next, { action: "upsertListing", listing });
+  };
+
+  const handleResetListing = async (complexId: string) => {
+    const nextListings = { ...overrides.listings };
+    delete nextListings[complexId];
+    const next: UserOverridesStore = {
+      ...overrides,
+      listings: nextListings,
+      updatedAt: new Date().toISOString(),
+    };
+    await persistOverrides(next, { action: "deleteListing", complexId });
+  };
+
+  const handleToggleFavorite = async (complexId: string) => {
+    const set = new Set(overrides.favorites || []);
+    if (set.has(complexId)) set.delete(complexId);
+    else set.add(complexId);
+    const next: UserOverridesStore = {
+      ...overrides,
+      favorites: Array.from(set),
+      updatedAt: new Date().toISOString(),
+    };
+    await persistOverrides(next, { action: "toggleFavorite", complexId });
+  };
+
+  const handleImportOverrides = async (store: UserOverridesStore) => {
+    await persistOverrides(store, { action: "replaceAll", store });
+  };
+
+  const { all, passed, best20, best5Regions } = useMemo(
+    () => evaluateAllComplexes(complexes, overrides, criteria, workplaces),
+    [complexes, overrides, criteria, workplaces]
+  );
+
+  const best20Ids = useMemo(() => new Set(best20.map((x) => x.id)), [best20]);
+  const allRegions = useMemo(
+    () => Array.from(new Set(complexes.map((c) => c.regionBucket))).sort(),
+    [complexes]
+  );
+  const selectedComplex: EvaluatedComplex | null = useMemo(
+    () => (selectedId ? all.find((x) => x.id === selectedId) || null : null),
+    [selectedId, all]
+  );
+
+  const activeListingCount = passed.filter(
+    (x) => x.resolvedPrice.priceType === "현재매물가"
+  ).length;
+  const avgPassedPrice =
+    passed.length > 0
+      ? (
+          passed.reduce((acc, cur) => acc + cur.resolvedPrice.representativeEok, 0) /
+          passed.length
+        ).toFixed(2)
+      : "-";
+
+  const handleExportExcel = async () => {
+    setExporting(true);
+    try {
+      const res = await fetch("/api/export/excel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ criteria, overrides, workplaces }),
+      });
+      if (!res.ok) throw new Error("엑셀 생성 실패");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `HomeFinder_BEST5지역_BEST20아파트_${new Date()
+        .toISOString()
+        .slice(0, 10)
+        .replace(/-/g, "")}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">
+        173개 통합 단지 데이터를 불러오는 중...
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+        <div className="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow">
+              <Building2 className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="font-extrabold text-base tracking-tight">HomeFinder Live</h1>
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
+                  100% 무료 · 2026-11-27 실매물 검증
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-300">{sourceSummary}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={exporting}
+              onClick={handleExportExcel}
+              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow cursor-pointer disabled:opacity-50"
+            >
+              <Download className="w-4 h-4" />
+              {exporting ? "엑셀 생성 중..." : "현재 조건 엑셀 다운로드"}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-[1440px] w-full mx-auto px-4 py-5 flex flex-col lg:flex-row gap-5 flex-1">
+        <FilterSidebar criteria={criteria} regions={allRegions} onChange={setCriteria} />
+
+        <section className="flex-1 min-w-0 space-y-4">
+          {/* KPI Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+              <div className="text-xs text-slate-500">조건 통과 단지</div>
+              <div className="text-2xl font-extrabold text-slate-900 mt-0.5">
+                {passed.length}
+                <span className="text-sm font-normal text-slate-400"> / {all.length}</span>
+              </div>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+              <div className="text-xs text-slate-500">가격 기준 현황</div>
+              <div className="text-sm font-bold text-slate-800 mt-1.5">
+                <span className="text-emerald-700">현재매물 {activeListingCount}</span> ·{" "}
+                <span className="text-slate-500">
+                  실거래폴백 {passed.length - activeListingCount}
+                </span>
+              </div>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+              <div className="text-xs text-slate-500">통과 평균 매매가</div>
+              <div className="text-2xl font-extrabold text-blue-800 mt-0.5">{avgPassedPrice}억</div>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+              <div className="text-xs text-slate-500">BEST 1위 지역</div>
+              <div className="text-sm font-extrabold text-indigo-900 mt-1.5 truncate">
+                {best5Regions[0]?.regionBucket || "조건 완화 필요"}
+              </div>
+            </div>
+          </div>
+
+          {/* Navigation Tabs */}
+          <div className="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+            {[
+              { key: "explore", label: "지도 · 실시간 탐색", icon: MapPin },
+              { key: "best5", label: `BEST 5 지역 (${best5Regions.length})`, icon: Trophy },
+              { key: "best20", label: `BEST 20 아파트 (${best20.length})`, icon: Award },
+              { key: "all", label: `전체 통과 목록 (${passed.length})`, icon: ListFilter },
+              { key: "settings", label: "무료 API · 백업", icon: Settings },
+            ].map((t) => {
+              const Icon = t.icon;
+              const active = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setTab(t.key as TabKey)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                    active
+                      ? "bg-slate-900 text-white shadow-sm"
+                      : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* TAB 1: MAP + TOP CARDS */}
+          {tab === "explore" && (
+            <div className="space-y-4">
+              <MapView
+                complexes={passed}
+                best20Ids={best20Ids}
+                selectedId={selectedId}
+                workplaces={workplaces}
+                onSelect={(c) => setSelectedId(c.id)}
+              />
+
+              <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-amber-500" />
+                    실시간 추천 순위 (클릭 시 6대 사이트 링크 & Ctrl+V 매물가 반영)
+                  </h2>
+                  <span className="text-xs text-slate-400">상위 {Math.min(passed.length, 24)}개 표시</span>
+                </div>
+                {passed.length === 0 ? (
+                  <div className="py-12 text-center text-sm text-slate-500">
+                    현재 조건에 맞는 단지가 없습니다. 좌측 예산·면적·출근시간 슬라이더를 조금 넓혀보세요.
+                  </div>
+                ) : (
+                  <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+                    {passed.slice(0, 24).map((c) => (
+                      <div
+                        key={c.id}
+                        onClick={() => setSelectedId(c.id)}
+                        className="p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition cursor-pointer bg-white flex flex-col justify-between gap-2"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="px-1.5 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-bold shrink-0">
+                                #{c.rank}
+                              </span>
+                              <span className="font-bold text-sm text-slate-900 truncate">
+                                {c.name}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleToggleFavorite(c.id);
+                              }}
+                              className="text-slate-300 hover:text-amber-500 cursor-pointer"
+                            >
+                              <Star
+                                className={`w-4 h-4 ${
+                                  c.isFavorite ? "fill-amber-400 text-amber-400" : ""
+                                }`}
+                              />
+                            </button>
+                          </div>
+                          <div className="text-[11px] text-slate-500 truncate">
+                            {c.regionBucket} · {c.areaDisplay}
+                          </div>
+                        </div>
+
+                        <div className="flex items-end justify-between border-t border-slate-100 pt-2">
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-lg font-extrabold text-slate-900">
+                                {c.resolvedPrice.representativeEok}억
+                              </span>
+                              <span
+                                className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${
+                                  c.resolvedPrice.priceType === "현재매물가"
+                                    ? "bg-emerald-100 text-emerald-800"
+                                    : "bg-slate-100 text-slate-600"
+                                }`}
+                              >
+                                {c.resolvedPrice.priceType === "현재매물가" ? "현재매물" : "실거래폴백"}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                              <Clock className="w-3 h-3" />
+                              남편 {c.husbandCommuteMin}분 / 아내 {c.wifeCommuteMin}분
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-xs font-bold text-blue-700">{c.scores.total}점</div>
+                            <div className="text-[10px] text-emerald-700 font-semibold">
+                              여유 +{c.resolvedPrice.budgetMarginEok}억
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: BEST 5 REGIONS */}
+          {tab === "best5" && (
+            <div className="space-y-3">
+              {best5Regions.map((r) => (
+                <div
+                  key={r.regionBucket}
+                  className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs">
+                        BEST {r.rank}위
+                      </span>
+                      <h3 className="text-lg font-extrabold text-slate-900">{r.regionBucket}</h3>
+                      <span className="text-xs text-slate-500">{r.stationSummary}</span>
+                    </div>
+                    <p className="text-xs text-slate-600">{r.reason}</p>
+                    <div className="text-xs text-slate-500">
+                      대표 단지: <strong className="text-slate-800">{r.topComplexNames.join(" · ")}</strong>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 shrink-0">
+                    <div className="text-right text-xs text-slate-600">
+                      <div>평균 {r.avgPriceEok}억 (최저 {r.minPriceEok}억)</div>
+                      <div>남편 {r.avgHusbandMin}분 / 아내 {r.avgWifeMin}분</div>
+                      <div>통과 {r.totalPassedCount}개 · BEST20 {r.best20Count}개</div>
+                    </div>
+                    <div className="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col items-center justify-center">
+                      <span className="text-[10px] text-blue-700 font-semibold">점수</span>
+                      <span className="text-xl font-extrabold text-blue-900">{r.avgTotalScore}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* TAB 3: BEST 20 TABLE */}
+          {(tab === "best20" || tab === "all") && (
+            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-900 text-white">
+                    <tr>
+                      <th className="px-3 py-3 text-center">순위</th>
+                      <th className="px-3 py-3">지역</th>
+                      <th className="px-3 py-3">정확한 아파트명</th>
+                      <th className="px-3 py-3 text-center">전용면적</th>
+                      <th className="px-3 py-3 text-center">가격기준</th>
+                      <th className="px-3 py-3 text-right">대표가</th>
+                      <th className="px-3 py-3 text-right">예산여유</th>
+                      <th className="px-3 py-3 text-center">남편/아내</th>
+                      <th className="px-3 py-3 text-center">등하원</th>
+                      <th className="px-3 py-3 text-center">점수</th>
+                      <th className="px-3 py-3">어린이집·초교</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {(tab === "best20" ? best20 : passed).map((c) => (
+                      <tr
+                        key={c.id}
+                        onClick={() => setSelectedId(c.id)}
+                        className="hover:bg-blue-50/50 cursor-pointer transition"
+                      >
+                        <td className="px-3 py-2.5 text-center font-bold text-slate-800">
+                          {c.rank}
+                        </td>
+                        <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap">
+                          {c.regionBucket}
+                        </td>
+                        <td className="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">
+                          {c.isFavorite && "★ "}
+                          {c.name}
+                        </td>
+                        <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                          {c.exclusiveAreaM2}㎡
+                        </td>
+                        <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                              c.resolvedPrice.priceType === "현재매물가"
+                                ? "bg-emerald-100 text-emerald-800"
+                                : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            {c.resolvedPrice.priceType === "현재매물가"
+                              ? "현재매물가"
+                              : "실거래(매물없음)"}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-extrabold text-slate-900 whitespace-nowrap">
+                          {c.resolvedPrice.representativeEok}억
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-semibold text-emerald-700 whitespace-nowrap">
+                          +{c.resolvedPrice.budgetMarginEok}억
+                        </td>
+                        <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                          {c.husbandCommuteMin}분 / {c.wifeCommuteMin}분
+                        </td>
+                        <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                          <span className="inline-flex items-center gap-0.5 text-emerald-700 font-semibold">
+                            <CheckCircle2 className="w-3 h-3" />
+                            {c.timeline.riskGrade}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5 text-center font-extrabold text-blue-800">
+                          {c.scores.total}
+                        </td>
+                        <td className="px-3 py-2.5 text-slate-600 max-w-xs truncate">
+                          {c.childcareSchool}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: FREE API SETTINGS */}
+          {tab === "settings" && (
+            <ApiSettingsPanel
+              envInfo={envInfo}
+              overrides={overrides}
+              onImportOverrides={handleImportOverrides}
+            />
+          )}
+        </section>
+      </main>
+
+      {/* Detail Slide-Over */}
+      {selectedComplex && (
+        <DetailDrawer
+          key={selectedComplex.id}
+          complex={selectedComplex}
+          workplaces={workplaces}
+          onClose={() => setSelectedId(null)}
+          onSaveListing={handleSaveListing}
+          onResetListing={handleResetListing}
+          onToggleFavorite={handleToggleFavorite}
+        />
+      )}
+    </div>
+  );
+}

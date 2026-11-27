@@ -1,0 +1,25 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# local env & secrets (NEVER commit API keys!)
+.env
+.env*.local
+
+# local user runtime overrides & caches
+/data/user-overrides.json
+/data/api-cache.json
+
+# debug
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
