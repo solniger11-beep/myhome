@@ -26,6 +26,7 @@ export function emptyOverrides(): UserOverridesStore {
     listings: {},
     commutes: {},
     favorites: [],
+    customComplexes: [],
     updatedAt: new Date().toISOString(),
   };
 }
@@ -44,6 +45,7 @@ export function loadLocalOverrides(): UserOverridesStore {
       listings: parsed.listings || {},
       commutes: parsed.commutes || {},
       favorites: parsed.favorites || [],
+      customComplexes: parsed.customComplexes || [],
       updatedAt: parsed.updatedAt || new Date().toISOString(),
     };
   } catch {

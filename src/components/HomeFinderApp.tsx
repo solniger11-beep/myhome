@@ -15,6 +15,7 @@ import { evaluateAllComplexes } from "@/lib/engine/scoring";
 import FilterSidebar from "./FilterSidebar";
 import DetailDrawer from "./DetailDrawer";
 import ApiSettingsPanel from "./ApiSettingsPanel";
+import AddComplexModal from "./AddComplexModal";
 import {
   Building2,
   Download,
@@ -27,6 +28,7 @@ import {
   Clock,
   CheckCircle2,
   Sparkles,
+  PlusCircle,
 } from "lucide-react";
 
 const MapView = dynamic(() => import("./MapView"), {
@@ -95,6 +97,7 @@ export default function HomeFinderApp() {
   const [criteria, setCriteria] = useState<FilterCriteria>(DEFAULT_CRITERIA);
   const [tab, setTab] = useState<TabKey>("explore");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showAddModal, setShowAddModal] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
@@ -180,15 +183,29 @@ export default function HomeFinderApp() {
     await persistOverrides(store, { action: "replaceAll", store });
   };
 
+  const handleAddComplex = async (complex: SeedComplex) => {
+    const next: UserOverridesStore = {
+      ...overrides,
+      customComplexes: [...(overrides.customComplexes || []), complex],
+      updatedAt: new Date().toISOString(),
+    };
+    await persistOverrides(next, { action: "addComplex", complex });
+  };
+
+  const mergedComplexes = useMemo(
+    () => [...complexes, ...(overrides.customComplexes || [])],
+    [complexes, overrides.customComplexes]
+  );
+
   const { all, passed, best20, best5Regions } = useMemo(
-    () => evaluateAllComplexes(complexes, overrides, criteria, workplaces),
-    [complexes, overrides, criteria, workplaces]
+    () => evaluateAllComplexes(mergedComplexes, overrides, criteria, workplaces),
+    [mergedComplexes, overrides, criteria, workplaces]
   );
 
   const best20Ids = useMemo(() => new Set(best20.map((x) => x.id)), [best20]);
   const allRegions = useMemo(
-    () => Array.from(new Set(complexes.map((c) => c.regionBucket))).sort(),
-    [complexes]
+    () => Array.from(new Set(mergedComplexes.map((c) => c.regionBucket))).sort(),
+    [mergedComplexes]
   );
   const selectedComplex: EvaluatedComplex | null = useMemo(
     () => (selectedId ? all.find((x) => x.id === selectedId) || null : null),
@@ -233,7 +250,7 @@ export default function HomeFinderApp() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">
-        173개 통합 단지 데이터를 불러오는 중...
+        통합 단지 데이터를 불러오는 중...
       </div>
     );
   }
@@ -251,7 +268,7 @@ export default function HomeFinderApp() {
               <div className="flex items-center gap-2">
                 <h1 className="font-extrabold text-base tracking-tight">HomeFinder Live</h1>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
-                  100% 무료 · 2026-11-27 실매물 검증
+                  100% 무료 · 2026-11-28 7대지역 보강
                 </span>
               </div>
               <p className="text-[11px] text-slate-300">{sourceSummary}</p>
@@ -259,6 +276,13 @@ export default function HomeFinderApp() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAddModal(true)}
+              className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow cursor-pointer"
+            >
+              <PlusCircle className="w-4 h-4" />새 단지 추가
+            </button>
             <button
               type="button"
               disabled={exporting}
@@ -562,6 +586,14 @@ export default function HomeFinderApp() {
           )}
         </section>
       </main>
+
+      {/* Add Custom Complex Modal */}
+      {showAddModal && (
+        <AddComplexModal
+          onClose={() => setShowAddModal(false)}
+          onAdd={handleAddComplex}
+        />
+      )}
 
       {/* Detail Slide-Over */}
       {selectedComplex && (

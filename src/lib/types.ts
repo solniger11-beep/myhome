@@ -78,6 +78,7 @@ export interface UserOverridesStore {
   listings: Record<string, ListingOverride>;
   commutes: Record<string, CommuteOverride>;
   favorites: string[];
+  customComplexes?: SeedComplex[];
   updatedAt: string;
 }
 

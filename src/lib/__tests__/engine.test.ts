@@ -110,7 +110,7 @@ describe("commuteSimulator & full seed scoring", () => {
     expect(tl.riskGrade).toBe("최상");
   });
 
-  it("filters 173 seeded complexes into BEST 5 regions and BEST 20 apartments strictly under 14억 & >= 58m2", () => {
+  it("filters 191 seeded complexes (incl. 18 new 7-region complexes) into BEST 5 regions and BEST 20 apartments strictly under 14억 & >= 58m2", () => {
     const seed = loadSeedData();
     const { all, passed, best20, best5Regions } = evaluateAllComplexes(
       seed.complexes,
@@ -118,7 +118,7 @@ describe("commuteSimulator & full seed scoring", () => {
       DEFAULT_CRITERIA,
       seed.defaultWorkplaces
     );
-    expect(all.length).toBe(173);
+    expect(all.length).toBe(191);
     expect(passed.length).toBeGreaterThanOrEqual(20);
     expect(best20.length).toBe(20);
     expect(best5Regions.length).toBe(5);

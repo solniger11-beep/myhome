@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { NEW_7REGION_COMPLEXES } from "./new-7region-complexes.mjs";
 
 const SWARM_DIR =
   "C:\\Users\\eupho\\.gemini\\antigravity\\brain\\42dc6027-d489-4f36-b17a-c73732550e44\\scratch\\swarm_work";
@@ -502,13 +503,23 @@ for (const item of rawJson.complexes || []) {
   });
 }
 
+// 2026-11-28 분당·양재·서초·강남·송파·성남 수정구(고등)·동작구 7대지역 신규 조건충족 18개 단지 병합 (중복 방지)
+const existingNames = new Set(seeded.map((x) => x.name.replace(/\s+/g, "")));
+let addedNewCount = 0;
+for (const nc of NEW_7REGION_COMPLEXES) {
+  if (!existingNames.has(nc.name.replace(/\s+/g, ""))) {
+    seeded.push(nc);
+    addedNewCount++;
+  }
+}
+
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 fs.writeFileSync(
   OUT_FILE,
   JSON.stringify(
     {
-      generatedAt: "2026-11-27",
-      sourceSummary: "기존 8개 엑셀 통합 173개 고유 단지 + 2026-11-27 실매물 재검증 반영",
+      generatedAt: "2026-11-28",
+      sourceSummary: `기존 8개 엑셀 173단지 + 7대 핵심지역(분당·양재·강남·송파·수정구·서초·동작) 신규 ${addedNewCount}단지 = 총 ${seeded.length}단지 (2026-11-28 실매물 검증)`,
       defaultWorkplaces: {
         husband: {
           label: "광교 SK VIEW 레이크타워 (남편 직장)",

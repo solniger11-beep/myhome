@@ -43,8 +43,12 @@ export async function POST(req: NextRequest) {
     const criteria = { ...DEFAULT_CRITERIA, ...(body.criteria || {}) };
     const workplaces = body.workplaces || seed.defaultWorkplaces;
 
+    const allInputComplexes = [
+      ...seed.complexes,
+      ...(overrides.customComplexes || []),
+    ];
     const { all, passed, best20, best5Regions } = evaluateAllComplexes(
-      seed.complexes,
+      allInputComplexes,
       overrides,
       criteria,
       workplaces
