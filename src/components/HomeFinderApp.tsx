@@ -203,10 +203,28 @@ export default function HomeFinderApp() {
   );
 
   const best20Ids = useMemo(() => new Set(best20.map((x) => x.id)), [best20]);
-  const allRegions = useMemo(
-    () => Array.from(new Set(mergedComplexes.map((c) => c.regionBucket))).sort(),
-    [mergedComplexes]
+  const allUnfilteredByRegion = useMemo(
+    () =>
+      evaluateAllComplexes(
+        mergedComplexes,
+        overrides,
+        { ...criteria, regionFilter: "" },
+        workplaces
+      ).all,
+    [mergedComplexes, overrides, criteria, workplaces]
   );
+  const allRegions = useMemo(() => {
+    const map = new Map<string, { passedCount: number; totalCount: number }>();
+    for (const c of allUnfilteredByRegion) {
+      const cur = map.get(c.regionBucket) || { passedCount: 0, totalCount: 0 };
+      cur.totalCount += 1;
+      if (c.passesAllFilters) cur.passedCount += 1;
+      map.set(c.regionBucket, cur);
+    }
+    return Array.from(map.entries())
+      .map(([name, counts]) => ({ name, ...counts }))
+      .sort((a, b) => b.passedCount - a.passedCount || a.name.localeCompare(b.name));
+  }, [allUnfilteredByRegion]);
   const selectedComplex: EvaluatedComplex | null = useMemo(
     () => (selectedId ? all.find((x) => x.id === selectedId) || null : null),
     [selectedId, all]
@@ -355,6 +373,44 @@ export default function HomeFinderApp() {
                 >
                   <Icon className="w-3.5 h-3.5" />
                   {t.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Quick 7-Region Filter Bar */}
+          <div className="flex flex-wrap items-center gap-1.5 bg-white px-3 py-2 rounded-2xl border border-slate-200 shadow-sm">
+            <span className="text-[11px] font-bold text-slate-500 mr-1">지역 바로보기:</span>
+            {[
+              { label: "전체", region: "" },
+              { label: "분당구", region: "성남 분당구 (구미·서현·야탑)" },
+              { label: "서초·양재", region: "서울 서초·양재권" },
+              { label: "강남구", region: "서울 강남구 (자곡·세곡·역삼)" },
+              { label: "송파구", region: "서울 송파구 (거여·마천·풍납)" },
+              { label: "수정구(판교밸리)", region: "성남 수정구 고등동 (판교밸리)" },
+              { label: "동작·관악", region: "서울 동작·관악권 (사당·상도·봉천)" },
+              { label: "수지 성복·상현", region: "용인 수지 성복·상현동" },
+              { label: "수지 동천", region: "용인 수지 동천동" },
+            ].map((chip) => {
+              const matched = chip.region
+                ? allRegions.find((r) => r.name === chip.region)
+                : null;
+              const count = chip.region
+                ? matched?.passedCount ?? 0
+                : allUnfilteredByRegion.filter((x) => x.passesAllFilters).length;
+              const active = criteria.regionFilter === chip.region;
+              return (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={() => setCriteria({ ...criteria, regionFilter: chip.region })}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${
+                    active
+                      ? "bg-blue-700 text-white border-blue-700 shadow-sm"
+                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50 hover:border-blue-300"
+                  }`}
+                >
+                  {chip.label} <span className="opacity-75">({count})</span>
                 </button>
               );
             })}

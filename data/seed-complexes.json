@@ -522,7 +522,7 @@
     {
       "id": "APT-014",
       "name": "무지개마을 5단지 청구",
-      "regionBucket": "성남 분당구(구미·서현·야탑)",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 구미",
       "lawdCd": "41135",
@@ -559,7 +559,7 @@
     {
       "id": "APT-015",
       "name": "효자촌 그린타운",
-      "regionBucket": "성남 분당구(구미·서현·야탑)",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 서현",
       "lawdCd": "41135",
@@ -598,7 +598,7 @@
     {
       "id": "APT-016",
       "name": "무지개마을 12단지 주공뜨란채",
-      "regionBucket": "성남 분당구(구미·서현·야탑)",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 구미",
       "lawdCd": "41135",
@@ -638,7 +638,7 @@
     {
       "id": "APT-017",
       "name": "매화마을 공무원 2단지",
-      "regionBucket": "성남 분당구(구미·서현·야탑)",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 야탑",
       "lawdCd": "41135",
@@ -1669,7 +1669,7 @@
     {
       "id": "APT-044",
       "name": "목련마을 영남",
-      "regionBucket": "성남 분당구(구미·서현·야탑)",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 야탑",
       "lawdCd": "41135",
@@ -1706,7 +1706,7 @@
     {
       "id": "APT-045",
       "name": "목련마을 SK",
-      "regionBucket": "성남 분당구(구미·서현·야탑)",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 야탑",
       "lawdCd": "41135",
@@ -1743,7 +1743,7 @@
     {
       "id": "APT-046",
       "name": "매화마을 화성빌리지",
-      "regionBucket": "성남 분당구(구미·서현·야탑)",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 야탑",
       "lawdCd": "41135",
@@ -1780,7 +1780,7 @@
     {
       "id": "APT-047",
       "name": "도촌동 LH동분당센트럴파크 (휴먼시아1)",
-      "regionBucket": "성남 중원 (성남 중원 도촌)",
+      "regionBucket": "성남 수정·중원권 (구도심·도촌·여수)",
       "regionMajor": "성남 중원",
       "regionDetail": "성남 중원 도촌",
       "lawdCd": "41133",
@@ -1817,7 +1817,7 @@
     {
       "id": "APT-048",
       "name": "도촌동 동분당포레스트 (섬마을휴먼시아3)",
-      "regionBucket": "성남 중원 (성남 중원 도촌)",
+      "regionBucket": "성남 수정·중원권 (구도심·도촌·여수)",
       "regionMajor": "성남 중원",
       "regionDetail": "성남 중원 도촌",
       "lawdCd": "41133",
@@ -1854,7 +1854,7 @@
     {
       "id": "APT-049",
       "name": "여수동 산들마을 2단지",
-      "regionBucket": "성남 중원 (성남 중원 여수)",
+      "regionBucket": "성남 수정·중원권 (구도심·도촌·여수)",
       "regionMajor": "성남 중원",
       "regionDetail": "성남 중원 여수",
       "lawdCd": "41133",
@@ -1891,7 +1891,7 @@
     {
       "id": "APT-050",
       "name": "중앙동 힐스테이트 2차",
-      "regionBucket": "성남 중원 (성남 중원 중앙)",
+      "regionBucket": "성남 수정·중원권 (구도심·도촌·여수)",
       "regionMajor": "성남 중원",
       "regionDetail": "성남 중원 중앙",
       "lawdCd": "41133",
@@ -1928,7 +1928,7 @@
     {
       "id": "APT-051",
       "name": "성남동 금호어울림",
-      "regionBucket": "성남 중원 (성남 중원 성남)",
+      "regionBucket": "성남 수정·중원권 (구도심·도촌·여수)",
       "regionMajor": "성남 중원",
       "regionDetail": "성남 중원 성남",
       "lawdCd": "41135",
@@ -1965,7 +1965,7 @@
     {
       "id": "APT-052",
       "name": "죽현마을 아이파크",
-      "regionBucket": "용인 기흥 (용인 기흥 보정)",
+      "regionBucket": "용인 기흥구 (보정·마북)",
       "regionMajor": "용인 기흥",
       "regionDetail": "용인 기흥 보정",
       "lawdCd": "41463",
@@ -2002,7 +2002,7 @@
     {
       "id": "APT-053",
       "name": "연원마을 LG",
-      "regionBucket": "용인 기흥 (용인 기흥 마북)",
+      "regionBucket": "용인 기흥구 (보정·마북)",
       "regionMajor": "용인 기흥",
       "regionDetail": "용인 기흥 마북",
       "lawdCd": "41463",
@@ -2039,7 +2039,7 @@
     {
       "id": "APT-054",
       "name": "블루밍 구성 더센트럴 (구 연원마을 삼호벽산)",
-      "regionBucket": "용인 기흥 (용인 기흥 마북)",
+      "regionBucket": "용인 기흥구 (보정·마북)",
       "regionMajor": "용인 기흥",
       "regionDetail": "용인 기흥 마북",
       "lawdCd": "41463",
@@ -2076,7 +2076,7 @@
     {
       "id": "APT-055",
       "name": "더샵 보정애비뉴 (구 신촌마을 포스홈타운)",
-      "regionBucket": "용인 기흥 (용인 기흥 보정)",
+      "regionBucket": "용인 기흥구 (보정·마북)",
       "regionMajor": "용인 기흥",
       "regionDetail": "용인 기흥 보정",
       "lawdCd": "41463",
@@ -2113,7 +2113,7 @@
     {
       "id": "APT-056",
       "name": "연원마을 현대",
-      "regionBucket": "용인 기흥 (용인 기흥 마북)",
+      "regionBucket": "용인 기흥구 (보정·마북)",
       "regionMajor": "용인 기흥",
       "regionDetail": "용인 기흥 마북",
       "lawdCd": "41463",
@@ -2150,7 +2150,7 @@
     {
       "id": "APT-057",
       "name": "산성역 자이푸르지오",
-      "regionBucket": "성남 수정·중원권",
+      "regionBucket": "성남 수정·중원권 (구도심·도촌·여수)",
       "regionMajor": "성남 수정",
       "regionDetail": "성남 수정 신흥",
       "lawdCd": "41131",
@@ -2187,7 +2187,7 @@
     {
       "id": "APT-058",
       "name": "신흥역 하늘채랜더스원",
-      "regionBucket": "성남 중원 (성남 중원 중앙)",
+      "regionBucket": "성남 수정·중원권 (구도심·도촌·여수)",
       "regionMajor": "성남 중원",
       "regionDetail": "성남 중원 중앙",
       "lawdCd": "41133",
@@ -2224,7 +2224,7 @@
     {
       "id": "APT-059",
       "name": "e편한세상 금빛그랑메종",
-      "regionBucket": "성남 수정·중원권",
+      "regionBucket": "성남 수정·중원권 (구도심·도촌·여수)",
       "regionMajor": "성남 중원",
       "regionDetail": "성남 중원 금광",
       "lawdCd": "41133",
@@ -2261,7 +2261,7 @@
     {
       "id": "APT-060",
       "name": "서초파크빌",
-      "regionBucket": "서울 서초",
+      "regionBucket": "서울 서초·양재권",
       "regionMajor": "서울 서초",
       "regionDetail": "서울 서초 양재",
       "lawdCd": "11650",
@@ -2300,7 +2300,7 @@
     {
       "id": "APT-061",
       "name": "양재파크뷰아파트",
-      "regionBucket": "서울 서초",
+      "regionBucket": "서울 서초·양재권",
       "regionMajor": "서울 서초",
       "regionDetail": "서울 서초 양재",
       "lawdCd": "11650",
@@ -2339,7 +2339,7 @@
     {
       "id": "APT-062",
       "name": "금강아파트 (양재)",
-      "regionBucket": "서울 서초",
+      "regionBucket": "서울 서초·양재권",
       "regionMajor": "서울 서초",
       "regionDetail": "서울 서초 양재",
       "lawdCd": "11650",
@@ -2378,7 +2378,7 @@
     {
       "id": "APT-063",
       "name": "우정에쉐르아파트 (역삼)",
-      "regionBucket": "서울 강남 (서울 강남 역삼)",
+      "regionBucket": "서울 강남구 (자곡·세곡·역삼)",
       "regionMajor": "서울 강남",
       "regionDetail": "서울 강남 역삼",
       "lawdCd": "11680",
@@ -2417,7 +2417,7 @@
     {
       "id": "APT-064",
       "name": "한남동 리첸시아",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "서울 용산 한남",
       "lawdCd": "11170",
@@ -2456,7 +2456,7 @@
     {
       "id": "APT-065",
       "name": "시범아파트 (용산 한남)",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "서울 용산 한남",
       "lawdCd": "11170",
@@ -2495,7 +2495,7 @@
     {
       "id": "APT-066",
       "name": "태성아파트 (보광)",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "서울 용산 보광",
       "lawdCd": "11170",
@@ -2534,7 +2534,7 @@
     {
       "id": "APT-067",
       "name": "성아맨숀 (보광)",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "서울 용산 보광",
       "lawdCd": "11170",
@@ -2729,7 +2729,7 @@
     {
       "id": "APT-072",
       "name": "극동그린아파트 (옥수)",
-      "regionBucket": "서울 성동",
+      "regionBucket": "서울 성동구",
       "regionMajor": "서울 성동",
       "regionDetail": "서울 성동 옥수",
       "lawdCd": "11200",
@@ -2768,7 +2768,7 @@
     {
       "id": "APT-073",
       "name": "청계현대아파트 (마장)",
-      "regionBucket": "서울 성동",
+      "regionBucket": "서울 성동구",
       "regionMajor": "서울 성동",
       "regionDetail": "서울 성동 마장",
       "lawdCd": "11200",
@@ -2807,7 +2807,7 @@
     {
       "id": "APT-074",
       "name": "무학현대아파트 (하왕십리)",
-      "regionBucket": "서울 성동",
+      "regionBucket": "서울 성동구",
       "regionMajor": "서울 성동",
       "regionDetail": "서울 성동 하왕십리",
       "lawdCd": "11200",
@@ -2846,7 +2846,7 @@
     {
       "id": "APT-075",
       "name": "청계대주파크빌",
-      "regionBucket": "서울 성동",
+      "regionBucket": "서울 성동구",
       "regionMajor": "서울 성동",
       "regionDetail": "서울 성동 성동북부",
       "lawdCd": "11200",
@@ -2885,7 +2885,7 @@
     {
       "id": "APT-076",
       "name": "신명스카이뷰",
-      "regionBucket": "서울 성동",
+      "regionBucket": "서울 성동구",
       "regionMajor": "서울 성동",
       "regionDetail": "서울 성동 성동북부",
       "lawdCd": "11200",
@@ -2924,7 +2924,7 @@
     {
       "id": "APT-077",
       "name": "무지개마을 2단지 LG",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 구미",
       "lawdCd": "41135",
@@ -2961,7 +2961,7 @@
     {
       "id": "APT-078",
       "name": "청솔마을 주공9단지",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 금곡",
       "lawdCd": "41135",
@@ -3001,7 +3001,7 @@
     {
       "id": "APT-079",
       "name": "하얀마을 주공5단지",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 구미",
       "lawdCd": "41135",
@@ -3038,7 +3038,7 @@
     {
       "id": "APT-080",
       "name": "매화마을 주공4단지",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 야탑",
       "lawdCd": "41135",
@@ -3075,7 +3075,7 @@
     {
       "id": "APT-081",
       "name": "정든마을 동아2단지",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 정자",
       "lawdCd": "41135",
@@ -3112,7 +3112,7 @@
     {
       "id": "APT-082",
       "name": "정든마을 우성6단지",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 정자",
       "lawdCd": "41135",
@@ -3149,7 +3149,7 @@
     {
       "id": "APT-083",
       "name": "정든마을 한진8단지",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 정자",
       "lawdCd": "41135",
@@ -3186,7 +3186,7 @@
     {
       "id": "APT-084",
       "name": "한솔마을 주공5단지",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 정자",
       "lawdCd": "41135",
@@ -3223,7 +3223,7 @@
     {
       "id": "APT-085",
       "name": "한솔마을 주공4단지",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "성남 분당 정자",
       "lawdCd": "41135",
@@ -3263,7 +3263,7 @@
     {
       "id": "APT-086",
       "name": "산성역 포레스티아",
-      "regionBucket": "성남 수정·중원권",
+      "regionBucket": "성남 수정·중원권 (구도심·도촌·여수)",
       "regionMajor": "성남 수정",
       "regionDetail": "성남 수정 신흥",
       "lawdCd": "41131",
@@ -3300,7 +3300,7 @@
     {
       "id": "APT-087",
       "name": "산성역 헤리스톤",
-      "regionBucket": "성남 수정·중원권",
+      "regionBucket": "성남 수정·중원권 (구도심·도촌·여수)",
       "regionMajor": "성남 수정",
       "regionDetail": "성남 수정 산성",
       "lawdCd": "41131",
@@ -3337,7 +3337,7 @@
     {
       "id": "APT-088",
       "name": "시범단지 우성아파트",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 서현동",
       "lawdCd": "41135",
@@ -3376,7 +3376,7 @@
     {
       "id": "APT-089",
       "name": "효자촌동아아파트",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 서현동",
       "lawdCd": "41135",
@@ -3415,7 +3415,7 @@
     {
       "id": "APT-090",
       "name": "효자촌현대아파트",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 서현동",
       "lawdCd": "41135",
@@ -3454,7 +3454,7 @@
     {
       "id": "APT-091",
       "name": "시범현대아파트",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 서현동",
       "lawdCd": "41135",
@@ -3493,7 +3493,7 @@
     {
       "id": "APT-092",
       "name": "파크타운 삼익아파트",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 수내동",
       "lawdCd": "41135",
@@ -3532,7 +3532,7 @@
     {
       "id": "APT-093",
       "name": "분당지웰푸르지오",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 수내동",
       "lawdCd": "41135",
@@ -3571,7 +3571,7 @@
     {
       "id": "APT-094",
       "name": "파크타운대림아파트",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 수내동",
       "lawdCd": "41135",
@@ -3610,7 +3610,7 @@
     {
       "id": "APT-095",
       "name": "양지마을한양1차아파트",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 수내동",
       "lawdCd": "41135",
@@ -3649,7 +3649,7 @@
     {
       "id": "APT-096",
       "name": "양지마을2단지청구아파트",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 수내동",
       "lawdCd": "41135",
@@ -3688,7 +3688,7 @@
     {
       "id": "APT-097",
       "name": "판교원마을1단지 동양파라곤",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 판교동",
       "lawdCd": "41135",
@@ -3727,7 +3727,7 @@
     {
       "id": "APT-098",
       "name": "판교원마을7단지아파트",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 판교동",
       "lawdCd": "41135",
@@ -3766,7 +3766,7 @@
     {
       "id": "APT-099",
       "name": "판교원마을5단지 푸르지오",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 판교동",
       "lawdCd": "41135",
@@ -3805,7 +3805,7 @@
     {
       "id": "APT-100",
       "name": "판교원마을9단지 한림풀에버",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 판교동",
       "lawdCd": "41135",
@@ -3844,7 +3844,7 @@
     {
       "id": "APT-101",
       "name": "판교원마을3단지 푸르지오",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 판교동",
       "lawdCd": "41135",
@@ -3883,7 +3883,7 @@
     {
       "id": "APT-102",
       "name": "메이(124-12)",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "이태원·녹사평",
       "lawdCd": "11170",
@@ -4000,7 +4000,7 @@
     {
       "id": "APT-105",
       "name": "청솔마을(한라)",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 미금",
       "lawdCd": "41135",
@@ -4039,7 +4039,7 @@
     {
       "id": "APT-106",
       "name": "까치마을(1단지)(대우롯데선경)",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 미금",
       "lawdCd": "41135",
@@ -4078,7 +4078,7 @@
     {
       "id": "APT-107",
       "name": "까치마을(3단지)(신원)",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 미금",
       "lawdCd": "41135",
@@ -4117,7 +4117,7 @@
     {
       "id": "APT-108",
       "name": "한솔마을(2단지)(LG)",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 정자",
       "lawdCd": "41135",
@@ -4156,7 +4156,7 @@
     {
       "id": "APT-109",
       "name": "상록마을(우성)1",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 정자",
       "lawdCd": "41135",
@@ -4468,7 +4468,7 @@
     {
       "id": "APT-117",
       "name": "역삼I'PARK",
-      "regionBucket": "서울 강남",
+      "regionBucket": "서울 강남구 (자곡·세곡·역삼)",
       "regionMajor": "서울 강남",
       "regionDetail": "강남역·역삼",
       "lawdCd": "11680",
@@ -4507,7 +4507,7 @@
     {
       "id": "APT-118",
       "name": "역삼트레벨",
-      "regionBucket": "서울 강남",
+      "regionBucket": "서울 강남구 (자곡·세곡·역삼)",
       "regionMajor": "서울 강남",
       "regionDetail": "강남역·역삼",
       "lawdCd": "11680",
@@ -4546,7 +4546,7 @@
     {
       "id": "APT-119",
       "name": "역삼센트럴아파트",
-      "regionBucket": "서울 강남",
+      "regionBucket": "서울 강남구 (자곡·세곡·역삼)",
       "regionMajor": "서울 강남",
       "regionDetail": "강남역·역삼",
       "lawdCd": "11680",
@@ -4585,7 +4585,7 @@
     {
       "id": "APT-120",
       "name": "대우디오빌(역삼)",
-      "regionBucket": "서울 강남",
+      "regionBucket": "서울 강남구 (자곡·세곡·역삼)",
       "regionMajor": "서울 강남",
       "regionDetail": "강남역·역삼",
       "lawdCd": "11680",
@@ -4624,7 +4624,7 @@
     {
       "id": "APT-121",
       "name": "펜트힐캐스케이드",
-      "regionBucket": "서울 강남",
+      "regionBucket": "서울 강남구 (자곡·세곡·역삼)",
       "regionMajor": "서울 강남",
       "regionDetail": "신사·논현",
       "lawdCd": "11680",
@@ -4663,7 +4663,7 @@
     {
       "id": "APT-122",
       "name": "논현신동아파밀리에",
-      "regionBucket": "서울 강남",
+      "regionBucket": "서울 강남구 (자곡·세곡·역삼)",
       "regionMajor": "서울 강남",
       "regionDetail": "신사·논현",
       "lawdCd": "11680",
@@ -4702,7 +4702,7 @@
     {
       "id": "APT-123",
       "name": "논현아이파크",
-      "regionBucket": "서울 강남",
+      "regionBucket": "서울 강남구 (자곡·세곡·역삼)",
       "regionMajor": "서울 강남",
       "regionDetail": "신사·논현",
       "lawdCd": "11680",
@@ -4741,7 +4741,7 @@
     {
       "id": "APT-124",
       "name": "펜트힐루논현",
-      "regionBucket": "서울 강남",
+      "regionBucket": "서울 강남구 (자곡·세곡·역삼)",
       "regionMajor": "서울 강남",
       "regionDetail": "신사·논현",
       "lawdCd": "11680",
@@ -4780,7 +4780,7 @@
     {
       "id": "APT-125",
       "name": "마일스디오빌",
-      "regionBucket": "서울 강남",
+      "regionBucket": "서울 강남구 (자곡·세곡·역삼)",
       "regionMajor": "서울 강남",
       "regionDetail": "신사·논현",
       "lawdCd": "11680",
@@ -4819,7 +4819,7 @@
     {
       "id": "APT-126",
       "name": "신영체르니",
-      "regionBucket": "서울 서초",
+      "regionBucket": "서울 서초·양재권",
       "regionMajor": "서울 서초",
       "regionDetail": "양재·도곡",
       "lawdCd": "11650",
@@ -4858,7 +4858,7 @@
     {
       "id": "APT-127",
       "name": "리시본하우스아파트",
-      "regionBucket": "서울 서초",
+      "regionBucket": "서울 서초·양재권",
       "regionMajor": "서울 서초",
       "regionDetail": "양재·도곡",
       "lawdCd": "11650",
@@ -4897,7 +4897,7 @@
     {
       "id": "APT-128",
       "name": "한강로대우아이빌",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "삼각지·남영",
       "lawdCd": "11170",
@@ -4936,7 +4936,7 @@
     {
       "id": "APT-129",
       "name": "삼각맨션",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "삼각지·남영",
       "lawdCd": "11170",
@@ -4975,7 +4975,7 @@
     {
       "id": "APT-130",
       "name": "용산아파트",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "이태원·녹사평",
       "lawdCd": "11170",
@@ -5014,7 +5014,7 @@
     {
       "id": "APT-131",
       "name": "한남아이파크애비뉴",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "한남·보광",
       "lawdCd": "11170",
@@ -5209,7 +5209,7 @@
     {
       "id": "APT-136",
       "name": "미켈란쉐르빌",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 정자",
       "lawdCd": "41135",
@@ -5248,7 +5248,7 @@
     {
       "id": "APT-137",
       "name": "한솔마을(6단지)(주공)",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당",
       "regionDetail": "분당 정자",
       "lawdCd": "41135",
@@ -5365,7 +5365,7 @@
     {
       "id": "APT-140",
       "name": "삼라마이다스빌2",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "삼각지·남영",
       "lawdCd": "11170",
@@ -5404,7 +5404,7 @@
     {
       "id": "APT-141",
       "name": "세양청마루(효창)",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "삼각지·남영",
       "lawdCd": "11170",
@@ -5443,7 +5443,7 @@
     {
       "id": "APT-142",
       "name": "이안용산프리미어301동",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "삼각지·남영",
       "lawdCd": "11170",
@@ -5482,7 +5482,7 @@
     {
       "id": "APT-143",
       "name": "후암미주",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "서울역·후암",
       "lawdCd": "11170",
@@ -5521,7 +5521,7 @@
     {
       "id": "APT-144",
       "name": "신후암맨션",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "서울역·후암",
       "lawdCd": "11170",
@@ -5560,7 +5560,7 @@
     {
       "id": "APT-145",
       "name": "제일아파트(후암)",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "서울역·후암",
       "lawdCd": "11170",
@@ -5599,7 +5599,7 @@
     {
       "id": "APT-146",
       "name": "힐튼빌리지1차",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "서울역·후암",
       "lawdCd": "11170",
@@ -5638,7 +5638,7 @@
     {
       "id": "APT-147",
       "name": "삼안리츠10차",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "서울역·후암",
       "lawdCd": "11170",
@@ -5677,7 +5677,7 @@
     {
       "id": "APT-148",
       "name": "아일랜드텍스아파트",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "이태원·녹사평",
       "lawdCd": "11170",
@@ -5716,7 +5716,7 @@
     {
       "id": "APT-149",
       "name": "창덕아파트",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "이태원·녹사평",
       "lawdCd": "11170",
@@ -5755,7 +5755,7 @@
     {
       "id": "APT-150",
       "name": "마운틴뷰",
-      "regionBucket": "서울 용산",
+      "regionBucket": "서울 용산구",
       "regionMajor": "서울 용산",
       "regionDetail": "이태원·녹사평",
       "lawdCd": "11170",
@@ -6067,7 +6067,7 @@
     {
       "id": "APT-158",
       "name": "관악드림타운",
-      "regionBucket": "서울 동작·관악권(사당·상도·봉천)",
+      "regionBucket": "서울 동작·관악권 (사당·상도·봉천)",
       "regionMajor": "서울 관악",
       "regionDetail": "서울 관악구 봉천동",
       "lawdCd": "11620",
@@ -6103,7 +6103,7 @@
     {
       "id": "APT-159",
       "name": "성현동아",
-      "regionBucket": "서울 동작·관악권(사당·상도·봉천)",
+      "regionBucket": "서울 동작·관악권 (사당·상도·봉천)",
       "regionMajor": "서울 관악",
       "regionDetail": "서울 관악구 봉천동",
       "lawdCd": "11620",
@@ -6139,7 +6139,7 @@
     {
       "id": "APT-160",
       "name": "관악벽산블루밍 1차",
-      "regionBucket": "서울 동작·관악권(사당·상도·봉천)",
+      "regionBucket": "서울 동작·관악권 (사당·상도·봉천)",
       "regionMajor": "서울 관악",
       "regionDetail": "서울 관악구 봉천동",
       "lawdCd": "11620",
@@ -6175,7 +6175,7 @@
     {
       "id": "APT-161",
       "name": "관악푸르지오",
-      "regionBucket": "서울 동작·관악권(사당·상도·봉천)",
+      "regionBucket": "서울 동작·관악권 (사당·상도·봉천)",
       "regionMajor": "서울 관악",
       "regionDetail": "서울 관악구 봉천동",
       "lawdCd": "11620",
@@ -6211,7 +6211,7 @@
     {
       "id": "APT-162",
       "name": "봉천두산 (1·2단지)",
-      "regionBucket": "서울 동작·관악권(사당·상도·봉천)",
+      "regionBucket": "서울 동작·관악권 (사당·상도·봉천)",
       "regionMajor": "서울 관악",
       "regionDetail": "서울 관악구 봉천동",
       "lawdCd": "11620",
@@ -6247,7 +6247,7 @@
     {
       "id": "APT-163",
       "name": "사당휴먼시아",
-      "regionBucket": "서울 동작·관악권(사당·상도·봉천)",
+      "regionBucket": "서울 동작·관악권 (사당·상도·봉천)",
       "regionMajor": "서울 동작",
       "regionDetail": "서울 동작구 사당동",
       "lawdCd": "11590",
@@ -6283,7 +6283,7 @@
     {
       "id": "APT-164",
       "name": "상도동 대림아파트",
-      "regionBucket": "서울 동작·관악권(사당·상도·봉천)",
+      "regionBucket": "서울 동작·관악권 (사당·상도·봉천)",
       "regionMajor": "서울 동작",
       "regionDetail": "서울 동작구 상도동",
       "lawdCd": "11590",
@@ -6319,7 +6319,7 @@
     {
       "id": "APT-165",
       "name": "상도현대",
-      "regionBucket": "서울 동작·관악권(사당·상도·봉천)",
+      "regionBucket": "서울 동작·관악권 (사당·상도·봉천)",
       "regionMajor": "서울 동작",
       "regionDetail": "서울 동작구 상도동",
       "lawdCd": "11590",
@@ -6355,7 +6355,7 @@
     {
       "id": "APT-166",
       "name": "신대방경남아너스빌",
-      "regionBucket": "서울 동작·관악권(사당·상도·봉천)",
+      "regionBucket": "서울 동작·관악권 (사당·상도·봉천)",
       "regionMajor": "서울 동작",
       "regionDetail": "서울 동작구 신대방동",
       "lawdCd": "11590",
@@ -6391,7 +6391,7 @@
     {
       "id": "APT-167",
       "name": "신대방현대",
-      "regionBucket": "서울 동작·관악권(사당·상도·봉천)",
+      "regionBucket": "서울 동작·관악권 (사당·상도·봉천)",
       "regionMajor": "서울 동작",
       "regionDetail": "서울 동작구 신대방동",
       "lawdCd": "11590",
@@ -6427,7 +6427,7 @@
     {
       "id": "APT-168",
       "name": "거여1단지",
-      "regionBucket": "서울 송파 (서울 송파구 거여동)",
+      "regionBucket": "서울 송파구 (거여·마천·풍납)",
       "regionMajor": "서울 송파",
       "regionDetail": "서울 송파구 거여동",
       "lawdCd": "11710",
@@ -6463,7 +6463,7 @@
     {
       "id": "APT-169",
       "name": "거여5단지",
-      "regionBucket": "서울 송파 (서울 송파구 거여동)",
+      "regionBucket": "서울 송파구 (거여·마천·풍납)",
       "regionMajor": "서울 송파",
       "regionDetail": "서울 송파구 거여동",
       "lawdCd": "11710",
@@ -6499,7 +6499,7 @@
     {
       "id": "APT-170",
       "name": "마천금호어울림 1차",
-      "regionBucket": "서울 송파구 (거여·마천)",
+      "regionBucket": "서울 송파구 (거여·마천·풍납)",
       "regionMajor": "서울 송파",
       "regionDetail": "서울 송파구 마천동",
       "lawdCd": "11710",
@@ -6535,7 +6535,7 @@
     {
       "id": "APT-171",
       "name": "마천금호어울림 2차",
-      "regionBucket": "서울 송파구 (거여·마천)",
+      "regionBucket": "서울 송파구 (거여·마천·풍납)",
       "regionMajor": "서울 송파",
       "regionDetail": "서울 송파구 마천동",
       "lawdCd": "11710",
@@ -6571,7 +6571,7 @@
     {
       "id": "APT-172",
       "name": "마천우방",
-      "regionBucket": "서울 송파구 (거여·마천)",
+      "regionBucket": "서울 송파구 (거여·마천·풍납)",
       "regionMajor": "서울 송파",
       "regionDetail": "서울 송파구 마천동",
       "lawdCd": "11710",
@@ -6607,7 +6607,7 @@
     {
       "id": "APT-173",
       "name": "e편한세상서울대입구 (1·2단지)",
-      "regionBucket": "서울 동작·관악권(사당·상도·봉천)",
+      "regionBucket": "서울 동작·관악권 (사당·상도·봉천)",
       "regionMajor": "서울 관악",
       "regionDetail": "서울 관악구 봉천동",
       "lawdCd": "11620",
@@ -6643,7 +6643,7 @@
     {
       "id": "APT-174",
       "name": "판교밸리 호반써밋",
-      "regionBucket": "성남 수정·고등권 (판교밸리)",
+      "regionBucket": "성남 수정구 고등동 (판교밸리)",
       "regionMajor": "성남 수정구",
       "regionDetail": "성남 수정 고등동",
       "lawdCd": "41131",
@@ -6679,7 +6679,7 @@
     {
       "id": "APT-175",
       "name": "판교밸리 제일풍경채",
-      "regionBucket": "성남 수정·고등권 (판교밸리)",
+      "regionBucket": "성남 수정구 고등동 (판교밸리)",
       "regionMajor": "성남 수정구",
       "regionDetail": "성남 수정 고등동",
       "lawdCd": "41131",
@@ -6715,7 +6715,7 @@
     {
       "id": "APT-176",
       "name": "판교밸리 포레자이",
-      "regionBucket": "성남 수정·고등권 (판교밸리)",
+      "regionBucket": "성남 수정구 고등동 (판교밸리)",
       "regionMajor": "성남 수정구",
       "regionDetail": "성남 수정 고등동",
       "lawdCd": "41131",
@@ -6751,7 +6751,7 @@
     {
       "id": "APT-177",
       "name": "판교밸리 자이 (1~3단지)",
-      "regionBucket": "성남 수정·고등권 (판교밸리)",
+      "regionBucket": "성남 수정구 고등동 (판교밸리)",
       "regionMajor": "성남 수정구",
       "regionDetail": "성남 수정 고등동",
       "lawdCd": "41131",
@@ -6823,7 +6823,7 @@
     {
       "id": "APT-179",
       "name": "강남한양수자인 (세곡2지구 4단지)",
-      "regionBucket": "서울 강남권 (자곡·세곡)",
+      "regionBucket": "서울 강남구 (자곡·세곡·역삼)",
       "regionMajor": "서울 강남구",
       "regionDetail": "서울 강남 자곡동",
       "lawdCd": "11680",
@@ -7219,7 +7219,7 @@
     {
       "id": "APT-190",
       "name": "무지개마을 4단지 주공 (리모델링 2027.01 입주)",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당구",
       "regionDetail": "성남 분당 구미동",
       "lawdCd": "41135",
@@ -7255,7 +7255,7 @@
     {
       "id": "APT-191",
       "name": "무지개마을 1단지 대림",
-      "regionBucket": "성남 분당구 구미·서현·야탑",
+      "regionBucket": "성남 분당구 (구미·서현·야탑)",
       "regionMajor": "성남 분당구",
       "regionDetail": "성남 분당 구미동",
       "lawdCd": "41135",

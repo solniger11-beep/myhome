@@ -381,25 +381,73 @@ function parseHouseholds(val) {
   return m ? Number(m[1]) : null;
 }
 
-function normalizeRegionBucket(regionMajor, regionDetail, verified) {
-  if (verified?.region_bucket) return verified.region_bucket;
-  const hay = `${regionMajor || ""} ${regionDetail || ""}`;
+function canonicalizeRegionBucket(rawBucket, regionMajor, regionDetail) {
+  const hay = `${rawBucket || ""} ${regionMajor || ""} ${regionDetail || ""}`;
   if (hay.includes("동천")) return "용인 수지 동천동";
   if (hay.includes("성복") || hay.includes("상현")) return "용인 수지 성복·상현동";
   if (hay.includes("풍덕천") || hay.includes("죽전")) return "용인 수지 풍덕천·죽전동";
-  if (hay.includes("보정") || hay.includes("마북") || hay.includes("구성")) return "용인 기흥 구성·보정권";
-  if (hay.includes("분당") || hay.includes("구미") || hay.includes("서현") || hay.includes("야탑") || hay.includes("정자") || hay.includes("이매")) {
-    return "성남 분당구 구미·서현·야탑";
+  if (hay.includes("보정") || hay.includes("마북") || hay.includes("구성") || hay.includes("기흥")) {
+    return "용인 기흥구 (보정·마북)";
   }
-  if (hay.includes("사당") || hay.includes("상도") || hay.includes("봉천") || hay.includes("동작") || hay.includes("관악") || hay.includes("신대방")) {
+  if (hay.includes("고등") || hay.includes("판교밸리")) {
+    return "성남 수정구 고등동 (판교밸리)";
+  }
+  if (
+    hay.includes("분당") ||
+    hay.includes("구미") ||
+    hay.includes("서현") ||
+    hay.includes("야탑") ||
+    hay.includes("정자") ||
+    hay.includes("이매") ||
+    hay.includes("수내") ||
+    hay.includes("금곡")
+  ) {
+    return "성남 분당구 (구미·서현·야탑)";
+  }
+  if (
+    hay.includes("모란") ||
+    hay.includes("여수") ||
+    hay.includes("도촌") ||
+    hay.includes("중원") ||
+    hay.includes("수정") ||
+    hay.includes("산성") ||
+    hay.includes("신흥") ||
+    hay.includes("금광") ||
+    hay.includes("성남")
+  ) {
+    return "성남 수정·중원권 (구도심·도촌·여수)";
+  }
+  if (hay.includes("광교") || hay.includes("영통") || hay.includes("매탄") || hay.includes("수원")) {
+    return "수원 영통·광교권";
+  }
+  if (hay.includes("서초") || hay.includes("양재") || hay.includes("우면")) {
+    return "서울 서초·양재권";
+  }
+  if (hay.includes("강남") || hay.includes("자곡") || hay.includes("세곡") || hay.includes("역삼")) {
+    return "서울 강남구 (자곡·세곡·역삼)";
+  }
+  if (hay.includes("송파") || hay.includes("거여") || hay.includes("마천") || hay.includes("풍납")) {
+    return "서울 송파구 (거여·마천·풍납)";
+  }
+  if (
+    hay.includes("동작") ||
+    hay.includes("관악") ||
+    hay.includes("사당") ||
+    hay.includes("상도") ||
+    hay.includes("봉천") ||
+    hay.includes("신대방") ||
+    hay.includes("대방")
+  ) {
     return "서울 동작·관악권 (사당·상도·봉천)";
   }
-  if (hay.includes("모란") || hay.includes("여수") || hay.includes("도촌") || hay.includes("중원") || hay.includes("성남")) {
-    return "성남 수정·중원권";
-  }
-  if (hay.includes("송파") || hay.includes("거여") || hay.includes("마천")) return "서울 송파구 (거여·마천)";
-  if (hay.includes("광교") || hay.includes("영통") || hay.includes("매탄")) return "수원 영통·광교권";
-  return regionMajor || regionDetail || "수도권 기타";
+  if (hay.includes("용산")) return "서울 용산구";
+  if (hay.includes("성동")) return "서울 성동구";
+  if (hay.includes("중구")) return "서울 중구";
+  return rawBucket || regionMajor || regionDetail || "수도권 기타";
+}
+
+function normalizeRegionBucket(regionMajor, regionDetail, verified) {
+  return canonicalizeRegionBucket(verified?.region_bucket, regionMajor, regionDetail);
 }
 
 const seeded = [];
@@ -508,7 +556,10 @@ const existingNames = new Set(seeded.map((x) => x.name.replace(/\s+/g, "")));
 let addedNewCount = 0;
 for (const nc of NEW_7REGION_COMPLEXES) {
   if (!existingNames.has(nc.name.replace(/\s+/g, ""))) {
-    seeded.push(nc);
+    seeded.push({
+      ...nc,
+      regionBucket: canonicalizeRegionBucket(nc.regionBucket, nc.regionMajor, nc.regionDetail),
+    });
     addedNewCount++;
   }
 }

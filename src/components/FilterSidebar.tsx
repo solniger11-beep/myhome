@@ -4,9 +4,15 @@ import React from "react";
 import { FilterCriteria, DEFAULT_CRITERIA } from "@/lib/types";
 import { RotateCcw, SlidersHorizontal, Clock, Home, Search } from "lucide-react";
 
+export interface RegionOptionSummary {
+  name: string;
+  passedCount: number;
+  totalCount: number;
+}
+
 interface Props {
   criteria: FilterCriteria;
-  regions: string[];
+  regions: RegionOptionSummary[];
   onChange: (next: FilterCriteria) => void;
 }
 
@@ -58,8 +64,8 @@ export default function FilterSidebar({ criteria, regions, onChange }: Props) {
         >
           <option value="">전체 권역 보기 ({regions.length}개 권역)</option>
           {regions.map((r) => (
-            <option key={r} value={r}>
-              {r}
+            <option key={r.name} value={r.name}>
+              {r.name} (통과 {r.passedCount}/{r.totalCount})
             </option>
           ))}
         </select>
