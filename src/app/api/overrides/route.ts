@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { loadLocalOverrides, saveLocalOverrides } from "@/lib/storage";
-import { ListingOverride, SeedComplex, UserOverridesStore } from "@/lib/types";
+import { FavoriteMeta, ListingOverride, SeedComplex, UserOverridesStore } from "@/lib/types";
 
 export async function GET() {
   return NextResponse.json(loadLocalOverrides());
@@ -13,17 +13,22 @@ export async function POST(req: NextRequest) {
         | "upsertListing"
         | "deleteListing"
         | "toggleFavorite"
+        | "upsertFavoriteMeta"
+        | "removeFavorites"
         | "addComplex"
         | "deleteComplex"
         | "replaceAll";
       listing?: ListingOverride;
+      favoriteMeta?: FavoriteMeta;
       complex?: SeedComplex;
       complexId?: string;
+      complexIds?: string[];
       store?: UserOverridesStore;
     };
 
     const current = loadLocalOverrides();
     current.customComplexes = current.customComplexes || [];
+    current.favoriteMeta = current.favoriteMeta || {};
 
     if (body.action === "upsertListing" && body.listing) {
       current.listings[body.listing.complexId] = {
@@ -34,9 +39,36 @@ export async function POST(req: NextRequest) {
       delete current.listings[body.complexId];
     } else if (body.action === "toggleFavorite" && body.complexId) {
       const set = new Set(current.favorites);
-      if (set.has(body.complexId)) set.delete(body.complexId);
-      else set.add(body.complexId);
+      if (set.has(body.complexId)) {
+        set.delete(body.complexId);
+        delete current.favoriteMeta[body.complexId];
+      } else {
+        set.add(body.complexId);
+        const now = new Date().toISOString();
+        if (!current.favoriteMeta[body.complexId]) {
+          current.favoriteMeta[body.complexId] = {
+            complexId: body.complexId,
+            status: "관심",
+            memo: "",
+            addedAt: now,
+            updatedAt: now,
+          };
+        }
+      }
       current.favorites = Array.from(set);
+    } else if (body.action === "upsertFavoriteMeta" && body.favoriteMeta) {
+      const id = body.favoriteMeta.complexId;
+      const set = new Set(current.favorites);
+      set.add(id);
+      current.favorites = Array.from(set);
+      current.favoriteMeta[id] = {
+        ...body.favoriteMeta,
+        updatedAt: new Date().toISOString(),
+      };
+    } else if (body.action === "removeFavorites" && Array.isArray(body.complexIds)) {
+      const rmSet = new Set(body.complexIds);
+      current.favorites = current.favorites.filter((id) => !rmSet.has(id));
+      for (const id of rmSet) delete current.favoriteMeta[id];
     } else if (body.action === "addComplex" && body.complex) {
       current.customComplexes = [
         ...current.customComplexes.filter((x) => x.id !== body.complex!.id),
@@ -47,6 +79,8 @@ export async function POST(req: NextRequest) {
         (x) => x.id !== body.complexId
       );
       delete current.listings[body.complexId];
+      current.favorites = current.favorites.filter((id) => id !== body.complexId);
+      delete current.favoriteMeta[body.complexId];
     } else if (body.action === "replaceAll" && body.store) {
       const result = saveLocalOverrides(body.store);
       return NextResponse.json({ ok: true, ...result, store: body.store });

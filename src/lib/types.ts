@@ -74,10 +74,21 @@ export interface CommuteOverride {
   updatedAt: string;
 }
 
+export type FavoriteStatus = "관심" | "임장예정" | "임장완료" | "1순위후보" | "보류";
+
+export interface FavoriteMeta {
+  complexId: string;
+  status: FavoriteStatus;
+  memo: string;
+  addedAt: string;
+  updatedAt: string;
+}
+
 export interface UserOverridesStore {
   listings: Record<string, ListingOverride>;
   commutes: Record<string, CommuteOverride>;
   favorites: string[];
+  favoriteMeta?: Record<string, FavoriteMeta>;
   customComplexes?: SeedComplex[];
   updatedAt: string;
 }

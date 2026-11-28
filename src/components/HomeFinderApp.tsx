@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import {
   DEFAULT_CRITERIA,
   EvaluatedComplex,
+  FavoriteMeta,
   FilterCriteria,
   ListingOverride,
   SeedComplex,
@@ -16,6 +17,7 @@ import FilterSidebar from "./FilterSidebar";
 import DetailDrawer from "./DetailDrawer";
 import ApiSettingsPanel from "./ApiSettingsPanel";
 import AddComplexModal from "./AddComplexModal";
+import FavoritesPanel from "./FavoritesPanel";
 import {
   Building2,
   Download,
@@ -40,7 +42,7 @@ const MapView = dynamic(() => import("./MapView"), {
   ),
 });
 
-type TabKey = "explore" | "best5" | "best20" | "all" | "settings";
+type TabKey = "explore" | "favorites" | "best5" | "best20" | "all" | "settings";
 
 const LS_KEY = "homefinder_live_overrides_v1";
 
@@ -85,6 +87,7 @@ export default function HomeFinderApp() {
     listings: {},
     commutes: {},
     favorites: [],
+    favoriteMeta: {},
     updatedAt: "",
   });
   const [envInfo, setEnvInfo] = useState({
@@ -99,6 +102,7 @@ export default function HomeFinderApp() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [focusComplexId, setFocusComplexId] = useState<string | null>(null);
   const [onlyBest20OnMap, setOnlyBest20OnMap] = useState(false);
+  const [onlyFavoritesOnMap, setOnlyFavoritesOnMap] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [exporting, setExporting] = useState(false);
 
@@ -171,14 +175,58 @@ export default function HomeFinderApp() {
 
   const handleToggleFavorite = async (complexId: string) => {
     const set = new Set(overrides.favorites || []);
-    if (set.has(complexId)) set.delete(complexId);
-    else set.add(complexId);
+    const nextMeta = { ...(overrides.favoriteMeta || {}) };
+    const now = new Date().toISOString();
+    if (set.has(complexId)) {
+      set.delete(complexId);
+      delete nextMeta[complexId];
+    } else {
+      set.add(complexId);
+      if (!nextMeta[complexId]) {
+        nextMeta[complexId] = {
+          complexId,
+          status: "관심",
+          memo: "",
+          addedAt: now,
+          updatedAt: now,
+        };
+      }
+    }
     const next: UserOverridesStore = {
       ...overrides,
       favorites: Array.from(set),
-      updatedAt: new Date().toISOString(),
+      favoriteMeta: nextMeta,
+      updatedAt: now,
     };
     await persistOverrides(next, { action: "toggleFavorite", complexId });
+  };
+
+  const handleUpdateFavoriteMeta = async (meta: FavoriteMeta) => {
+    const set = new Set(overrides.favorites || []);
+    set.add(meta.complexId);
+    const next: UserOverridesStore = {
+      ...overrides,
+      favorites: Array.from(set),
+      favoriteMeta: {
+        ...(overrides.favoriteMeta || {}),
+        [meta.complexId]: meta,
+      },
+      updatedAt: new Date().toISOString(),
+    };
+    await persistOverrides(next, { action: "upsertFavoriteMeta", favoriteMeta: meta });
+  };
+
+  const handleRemoveFavorites = async (complexIds: string[]) => {
+    const rmSet = new Set(complexIds);
+    const nextMeta = { ...(overrides.favoriteMeta || {}) };
+    for (const id of rmSet) delete nextMeta[id];
+    const next: UserOverridesStore = {
+      ...overrides,
+      favorites: (overrides.favorites || []).filter((id) => !rmSet.has(id)),
+      favoriteMeta: nextMeta,
+      updatedAt: new Date().toISOString(),
+    };
+    await persistOverrides(next, { action: "removeFavorites", complexIds });
   };
 
   const handleImportOverrides = async (store: UserOverridesStore) => {
@@ -220,15 +268,45 @@ export default function HomeFinderApp() {
     () => new Set(unfilteredEval.best20.map((x) => x.id)),
     [unfilteredEval.best20]
   );
+  const favoriteIds = useMemo(() => new Set(overrides.favorites || []), [overrides.favorites]);
+  const favoriteComplexes = useMemo(
+    () => allUnfilteredByRegion.filter((x) => favoriteIds.has(x.id)),
+    [allUnfilteredByRegion, favoriteIds]
+  );
   const mapComplexes = useMemo(() => {
-    if (!onlyBest20OnMap) return passed;
-    return passed.filter((x) => overallBest20Ids.has(x.id));
-  }, [passed, onlyBest20OnMap, overallBest20Ids]);
+    if (onlyFavoritesOnMap) {
+      return criteria.regionFilter
+        ? favoriteComplexes.filter((x) => x.regionBucket === criteria.regionFilter)
+        : favoriteComplexes;
+    }
+    if (onlyBest20OnMap) return passed.filter((x) => overallBest20Ids.has(x.id));
+    return passed;
+  }, [
+    passed,
+    onlyBest20OnMap,
+    onlyFavoritesOnMap,
+    overallBest20Ids,
+    favoriteComplexes,
+    criteria.regionFilter,
+  ]);
 
   const handleShowRegionOnMap = (regionBucket: string, best20Only = false) => {
     setCriteria((prev) => ({ ...prev, regionFilter: regionBucket }));
     setOnlyBest20OnMap(best20Only);
+    setOnlyFavoritesOnMap(false);
     setFocusComplexId(null);
+    setTab("explore");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleShowFavoritesOnMap = (focusComplex?: EvaluatedComplex) => {
+    setCriteria((prev) => ({ ...prev, regionFilter: "" }));
+    setOnlyBest20OnMap(false);
+    setOnlyFavoritesOnMap(true);
+    setFocusComplexId(focusComplex ? focusComplex.id : null);
+    setSelectedId(null);
     setTab("explore");
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -238,6 +316,7 @@ export default function HomeFinderApp() {
   const handleShowComplexOnMap = (complex: EvaluatedComplex) => {
     setSelectedId(null);
     setOnlyBest20OnMap(false);
+    setOnlyFavoritesOnMap(false);
     setCriteria((prev) => ({ ...prev, regionFilter: complex.regionBucket }));
     setFocusComplexId(complex.id);
     setTab("explore");
@@ -249,6 +328,7 @@ export default function HomeFinderApp() {
   const handleResetMapFilter = () => {
     setCriteria((prev) => ({ ...prev, regionFilter: "" }));
     setOnlyBest20OnMap(false);
+    setOnlyFavoritesOnMap(false);
     setFocusComplexId(null);
   };
   const allRegions = useMemo(() => {
@@ -279,20 +359,24 @@ export default function HomeFinderApp() {
         ).toFixed(2)
       : "-";
 
-  const handleExportExcel = async () => {
+  const handleExportExcel = async (onlyFav = false) => {
     setExporting(true);
     try {
+      const exportCriteria: FilterCriteria = onlyFav
+        ? { ...criteria, onlyFavorites: true, regionFilter: "" }
+        : criteria;
       const res = await fetch("/api/export/excel", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ criteria, overrides, workplaces }),
+        body: JSON.stringify({ criteria: exportCriteria, overrides, workplaces }),
       });
       if (!res.ok) throw new Error("엑셀 생성 실패");
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `HomeFinder_BEST5지역_BEST20아파트_${new Date()
+      const prefix = onlyFav ? "HomeFinder_즐겨찾기정리" : "HomeFinder_BEST5지역_BEST20아파트";
+      a.download = `${prefix}_${new Date()
         .toISOString()
         .slice(0, 10)
         .replace(/-/g, "")}.xlsx`;
@@ -342,7 +426,7 @@ export default function HomeFinderApp() {
             <button
               type="button"
               disabled={exporting}
-              onClick={handleExportExcel}
+              onClick={() => handleExportExcel(false)}
               className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow cursor-pointer disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
@@ -413,6 +497,7 @@ export default function HomeFinderApp() {
           <div className="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
             {[
               { key: "explore", label: "지도 · 실시간 탐색", icon: MapPin },
+              { key: "favorites", label: `★ 즐겨찾기 정리 (${favoriteComplexes.length})`, icon: Star },
               { key: "best5", label: `BEST 5 지역 (${overallBest5Regions.length})`, icon: Trophy },
               { key: "best20", label: `BEST 20 아파트 (${best20.length})`, icon: Award },
               { key: "all", label: `전체 통과 목록 (${passed.length})`, icon: ListFilter },
@@ -450,7 +535,7 @@ export default function HomeFinderApp() {
                 type="button"
                 onClick={() => handleShowRegionOnMap("", false)}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${
-                  criteria.regionFilter === "" && !onlyBest20OnMap
+                  criteria.regionFilter === "" && !onlyBest20OnMap && !onlyFavoritesOnMap
                     ? "bg-slate-900 text-white border-slate-900 shadow-sm"
                     : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                 }`}
@@ -459,14 +544,25 @@ export default function HomeFinderApp() {
               </button>
               <button
                 type="button"
-                onClick={() => handleShowRegionOnMap("", true)}
+                onClick={() => handleShowFavoritesOnMap()}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${
-                  onlyBest20OnMap && criteria.regionFilter === ""
+                  onlyFavoritesOnMap
                     ? "bg-amber-500 text-white border-amber-600 shadow-sm"
                     : "bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
                 }`}
               >
-                ★ BEST 20만 ({unfilteredEval.best20.length})
+                ★ 즐겨찾기만 ({favoriteComplexes.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => handleShowRegionOnMap("", true)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${
+                  onlyBest20OnMap && criteria.regionFilter === "" && !onlyFavoritesOnMap
+                    ? "bg-indigo-600 text-white border-indigo-700 shadow-sm"
+                    : "bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100"
+                }`}
+              >
+                BEST 20만 ({unfilteredEval.best20.length})
               </button>
               {overallBest5Regions.map((r) => {
                 const active = criteria.regionFilter === r.regionBucket;
@@ -532,9 +628,12 @@ export default function HomeFinderApp() {
               <MapView
                 complexes={mapComplexes}
                 best20Ids={overallBest20Ids}
+                favoriteIds={favoriteIds}
+                favoriteMeta={overrides.favoriteMeta || {}}
                 selectedId={selectedId}
                 activeRegionFilter={criteria.regionFilter}
                 onlyBest20OnMap={onlyBest20OnMap}
+                onlyFavoritesOnMap={onlyFavoritesOnMap}
                 focusComplexId={focusComplexId}
                 workplaces={workplaces}
                 onSelect={(c) => {
@@ -542,18 +641,27 @@ export default function HomeFinderApp() {
                   setSelectedId(c.id);
                 }}
                 onResetMapFilter={handleResetMapFilter}
-                onToggleBest20OnMap={() => setOnlyBest20OnMap((v) => !v)}
+                onToggleBest20OnMap={() => {
+                  setOnlyFavoritesOnMap(false);
+                  setOnlyBest20OnMap((v) => !v);
+                }}
+                onToggleFavoritesOnMap={() => {
+                  setOnlyBest20OnMap(false);
+                  setOnlyFavoritesOnMap((v) => !v);
+                }}
               />
 
               <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-amber-500" />
-                    {criteria.regionFilter
-                      ? `${criteria.regionFilter} 추천 순위`
-                      : onlyBest20OnMap
-                        ? "BEST 20 아파트 집중 보기"
-                        : "실시간 추천 순위 (클릭 시 6대 사이트 링크 & Ctrl+V 매물가 반영)"}
+                    {onlyFavoritesOnMap
+                      ? `★ 즐겨찾기 단지 지도 보기 (${mapComplexes.length}개)`
+                      : criteria.regionFilter
+                        ? `${criteria.regionFilter} 추천 순위`
+                        : onlyBest20OnMap
+                          ? "BEST 20 아파트 집중 보기"
+                          : "실시간 추천 순위 (클릭 시 6대 사이트 링크 & Ctrl+V 매물가 반영)"}
                   </h2>
                   <span className="text-xs text-slate-400">
                     상위 {Math.min(mapComplexes.length, 24)}개 표시 (지도 {mapComplexes.length}단지)
@@ -561,7 +669,9 @@ export default function HomeFinderApp() {
                 </div>
                 {mapComplexes.length === 0 ? (
                   <div className="py-12 text-center text-sm text-slate-500">
-                    현재 조건에 맞는 단지가 없습니다. 좌측 예산·면적·출근시간 슬라이더를 조금 넓혀보세요.
+                    {onlyFavoritesOnMap
+                      ? "아직 즐겨찾기(★)한 단지가 없습니다. 전체보기에서 카드나 표의 별(★) 버튼을 눌러 후보를 담아주세요."
+                      : "현재 조건에 맞는 단지가 없습니다. 좌측 예산·면적·출근시간 슬라이더를 조금 넓혀보세요."}
                   </div>
                 ) : (
                   <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -635,6 +745,20 @@ export default function HomeFinderApp() {
                 )}
               </div>
             </div>
+          )}
+
+          {/* TAB: FAVORITES ORGANIZER */}
+          {tab === "favorites" && (
+            <FavoritesPanel
+              favoriteComplexes={favoriteComplexes}
+              favoriteMeta={overrides.favoriteMeta || {}}
+              exporting={exporting}
+              onUpdateMeta={handleUpdateFavoriteMeta}
+              onRemoveFavorites={handleRemoveFavorites}
+              onSelectComplex={(c) => setSelectedId(c.id)}
+              onShowOnMap={(c) => handleShowFavoritesOnMap(c)}
+              onExportFavoritesExcel={() => handleExportExcel(true)}
+            />
           )}
 
           {/* TAB 2: BEST 5 REGIONS */}
@@ -713,6 +837,7 @@ export default function HomeFinderApp() {
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-900 text-white">
                     <tr>
+                      <th className="px-3 py-3 text-center">★</th>
                       <th className="px-3 py-3 text-center">순위</th>
                       <th className="px-3 py-3">지역</th>
                       <th className="px-3 py-3">정확한 아파트명</th>
@@ -734,6 +859,23 @@ export default function HomeFinderApp() {
                         onClick={() => setSelectedId(c.id)}
                         className="hover:bg-blue-50/50 cursor-pointer transition"
                       >
+                        <td className="px-2 py-2.5 text-center">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleFavorite(c.id);
+                            }}
+                            className="p-1 text-slate-300 hover:text-amber-500 cursor-pointer"
+                            title={c.isFavorite ? "즐겨찾기 해제" : "즐겨찾기 추가"}
+                          >
+                            <Star
+                              className={`w-4 h-4 ${
+                                c.isFavorite ? "fill-amber-400 text-amber-400" : ""
+                              }`}
+                            />
+                          </button>
+                        </td>
                         <td className="px-3 py-2.5 text-center font-bold text-slate-800">
                           {c.rank}
                         </td>
