@@ -97,6 +97,8 @@ export default function HomeFinderApp() {
   const [criteria, setCriteria] = useState<FilterCriteria>(DEFAULT_CRITERIA);
   const [tab, setTab] = useState<TabKey>("explore");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [focusComplexId, setFocusComplexId] = useState<string | null>(null);
+  const [onlyBest20OnMap, setOnlyBest20OnMap] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [exporting, setExporting] = useState(false);
 
@@ -197,22 +199,58 @@ export default function HomeFinderApp() {
     [complexes, overrides.customComplexes]
   );
 
-  const { all, passed, best20, best5Regions } = useMemo(
+  const { all, passed, best20 } = useMemo(
     () => evaluateAllComplexes(mergedComplexes, overrides, criteria, workplaces),
     [mergedComplexes, overrides, criteria, workplaces]
   );
 
-  const best20Ids = useMemo(() => new Set(best20.map((x) => x.id)), [best20]);
-  const allUnfilteredByRegion = useMemo(
+  const unfilteredEval = useMemo(
     () =>
       evaluateAllComplexes(
         mergedComplexes,
         overrides,
         { ...criteria, regionFilter: "" },
         workplaces
-      ).all,
+      ),
     [mergedComplexes, overrides, criteria, workplaces]
   );
+  const allUnfilteredByRegion = unfilteredEval.all;
+  const overallBest5Regions = unfilteredEval.best5Regions;
+  const overallBest20Ids = useMemo(
+    () => new Set(unfilteredEval.best20.map((x) => x.id)),
+    [unfilteredEval.best20]
+  );
+  const mapComplexes = useMemo(() => {
+    if (!onlyBest20OnMap) return passed;
+    return passed.filter((x) => overallBest20Ids.has(x.id));
+  }, [passed, onlyBest20OnMap, overallBest20Ids]);
+
+  const handleShowRegionOnMap = (regionBucket: string, best20Only = false) => {
+    setCriteria((prev) => ({ ...prev, regionFilter: regionBucket }));
+    setOnlyBest20OnMap(best20Only);
+    setFocusComplexId(null);
+    setTab("explore");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleShowComplexOnMap = (complex: EvaluatedComplex) => {
+    setSelectedId(null);
+    setOnlyBest20OnMap(false);
+    setCriteria((prev) => ({ ...prev, regionFilter: complex.regionBucket }));
+    setFocusComplexId(complex.id);
+    setTab("explore");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleResetMapFilter = () => {
+    setCriteria((prev) => ({ ...prev, regionFilter: "" }));
+    setOnlyBest20OnMap(false);
+    setFocusComplexId(null);
+  };
   const allRegions = useMemo(() => {
     const map = new Map<string, { passedCount: number; totalCount: number }>();
     for (const c of allUnfilteredByRegion) {
@@ -316,7 +354,17 @@ export default function HomeFinderApp() {
 
       {/* Main Content */}
       <main className="max-w-[1440px] w-full mx-auto px-4 py-5 flex flex-col lg:flex-row gap-5 flex-1">
-        <FilterSidebar criteria={criteria} regions={allRegions} onChange={setCriteria} />
+        <FilterSidebar
+          criteria={criteria}
+          regions={allRegions}
+          onChange={(next) => {
+            setCriteria(next);
+            if (next.regionFilter !== criteria.regionFilter) {
+              setFocusComplexId(null);
+              if (next.regionFilter === "") setOnlyBest20OnMap(false);
+            }
+          }}
+        />
 
         <section className="flex-1 min-w-0 space-y-4">
           {/* KPI Strip */}
@@ -341,19 +389,31 @@ export default function HomeFinderApp() {
               <div className="text-xs text-slate-500">통과 평균 매매가</div>
               <div className="text-2xl font-extrabold text-blue-800 mt-0.5">{avgPassedPrice}억</div>
             </div>
-            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
-              <div className="text-xs text-slate-500">BEST 1위 지역</div>
-              <div className="text-sm font-extrabold text-indigo-900 mt-1.5 truncate">
-                {best5Regions[0]?.regionBucket || "조건 완화 필요"}
+            <button
+              type="button"
+              onClick={() => {
+                if (overallBest5Regions[0]) {
+                  handleShowRegionOnMap(overallBest5Regions[0].regionBucket);
+                }
+              }}
+              className="bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 rounded-2xl p-3.5 shadow-sm text-left transition cursor-pointer"
+              title="클릭 시 BEST 1위 지역을 지도에 필터링해서 표시"
+            >
+              <div className="text-xs text-slate-500 flex items-center justify-between">
+                <span>BEST 1위 지역</span>
+                <span className="text-[10px] text-indigo-600 font-bold">지도보기 →</span>
               </div>
-            </div>
+              <div className="text-sm font-extrabold text-indigo-900 mt-1.5 truncate">
+                {overallBest5Regions[0]?.regionBucket || "조건 완화 필요"}
+              </div>
+            </button>
           </div>
 
           {/* Navigation Tabs */}
           <div className="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
             {[
               { key: "explore", label: "지도 · 실시간 탐색", icon: MapPin },
-              { key: "best5", label: `BEST 5 지역 (${best5Regions.length})`, icon: Trophy },
+              { key: "best5", label: `BEST 5 지역 (${overallBest5Regions.length})`, icon: Trophy },
               { key: "best20", label: `BEST 20 아파트 (${best20.length})`, icon: Award },
               { key: "all", label: `전체 통과 목록 (${passed.length})`, icon: ListFilter },
               { key: "settings", label: "무료 API · 백업", icon: Settings },
@@ -378,77 +438,134 @@ export default function HomeFinderApp() {
             })}
           </div>
 
-          {/* Quick Region Filter Bar */}
-          <div className="flex flex-wrap items-center gap-1.5 bg-white px-3 py-2 rounded-2xl border border-slate-200 shadow-sm">
-            <span className="text-[11px] font-bold text-slate-500 mr-1">지역 바로보기:</span>
-            {[
-              { label: "전체", region: "" },
-              { label: "수지 성복·상현", region: "용인 수지 성복·상현동" },
-              { label: "광교 웰빙타운", region: "수원 광교 (이의·웰빙타운)" },
-              { label: "기흥 흥덕", region: "용인 기흥구 (흥덕·영덕동)" },
-              { label: "수지 신봉", region: "용인 수지 신봉동" },
-              { label: "수지 동천", region: "용인 수지 동천동" },
-              { label: "판교 대장", region: "성남 판교 대장지구" },
-              { label: "분당구", region: "성남 분당구 (구미·서현·야탑)" },
-              { label: "수정구(판교밸리)", region: "성남 수정구 고등동 (판교밸리)" },
-              { label: "수정구(신촌·금토)", region: "성남 수정구 (신촌·금토지구)" },
-              { label: "의왕 포일·백운", region: "의왕 (포일·청계·백운밸리)" },
-              { label: "안양 평촌", region: "안양 동안구 (인덕원·평촌·관양)" },
-              { label: "서울 동작·관악", region: "서울 동작·관악권 (사당·상도·봉천)" },
-              { label: "서울 광진", region: "서울 광진구 (자양·구의동)" },
-              { label: "서울 서초·강남", region: "서울 서초·양재권" },
-              { label: "서울 송파", region: "서울 송파구 (거여·마천·풍납)" },
-            ].map((chip) => {
-              const matched = chip.region
-                ? allRegions.find((r) => r.name === chip.region)
-                : null;
-              const count = chip.region
-                ? matched?.passedCount ?? 0
-                : allUnfilteredByRegion.filter((x) => x.passesAllFilters).length;
-              const active = criteria.regionFilter === chip.region;
-              return (
-                <button
-                  key={chip.label}
-                  type="button"
-                  onClick={() => setCriteria({ ...criteria, regionFilter: chip.region })}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${
-                    active
-                      ? "bg-blue-700 text-white border-blue-700 shadow-sm"
-                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50 hover:border-blue-300"
-                  }`}
-                >
-                  {chip.label} <span className="opacity-75">({count})</span>
-                </button>
-              );
-            })}
+          {/* Quick BEST 5 & Region Map Filter Bar */}
+          <div className="space-y-2 bg-white px-3 py-2.5 rounded-2xl border border-slate-200 shadow-sm">
+            {/* Row 1: BEST 5 Regions + BEST 20 one-click map filters */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-extrabold text-amber-700 mr-1 inline-flex items-center gap-1">
+                <Trophy className="w-3.5 h-3.5" />
+                BEST 지도 필터:
+              </span>
+              <button
+                type="button"
+                onClick={() => handleShowRegionOnMap("", false)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${
+                  criteria.regionFilter === "" && !onlyBest20OnMap
+                    ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                }`}
+              >
+                전체 ({allUnfilteredByRegion.filter((x) => x.passesAllFilters).length})
+              </button>
+              <button
+                type="button"
+                onClick={() => handleShowRegionOnMap("", true)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${
+                  onlyBest20OnMap && criteria.regionFilter === ""
+                    ? "bg-amber-500 text-white border-amber-600 shadow-sm"
+                    : "bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
+                }`}
+              >
+                ★ BEST 20만 ({unfilteredEval.best20.length})
+              </button>
+              {overallBest5Regions.map((r) => {
+                const active = criteria.regionFilter === r.regionBucket;
+                return (
+                  <button
+                    key={r.regionBucket}
+                    type="button"
+                    onClick={() => handleShowRegionOnMap(r.regionBucket, false)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${
+                      active
+                        ? "bg-indigo-700 text-white border-indigo-700 shadow-sm"
+                        : "bg-indigo-50/70 text-indigo-800 border-indigo-200 hover:bg-indigo-100"
+                    }`}
+                  >
+                    #{r.rank} {r.regionBucket} ({r.totalPassedCount})
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Row 2: Other major regions quick map filter */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-100">
+              <span className="text-[11px] font-bold text-slate-500 mr-1">주요 권역 지도보기:</span>
+              {[
+                { label: "판교 대장", region: "성남 판교 대장지구" },
+                { label: "분당구", region: "성남 분당구 (구미·서현·야탑)" },
+                { label: "수정구(판교밸리)", region: "성남 수정구 고등동 (판교밸리)" },
+                { label: "수정구(신촌·금토)", region: "성남 수정구 (신촌·금토지구)" },
+                { label: "수지 풍덕천·죽전", region: "용인 수지 풍덕천·죽전동" },
+                { label: "기흥 보정·마북", region: "용인 기흥구 (보정·마북)" },
+                { label: "의왕 포일·백운", region: "의왕 (포일·청계·백운밸리)" },
+                { label: "안양 평촌", region: "안양 동안구 (인덕원·평촌·관양)" },
+                { label: "서울 동작·관악", region: "서울 동작·관악권 (사당·상도·봉천)" },
+                { label: "서울 광진", region: "서울 광진구 (자양·구의동)" },
+                { label: "서울 서초·양재", region: "서울 서초·양재권" },
+                { label: "서울 강남", region: "서울 강남구 (자곡·세곡·역삼)" },
+                { label: "서울 송파", region: "서울 송파구 (거여·마천·풍납)" },
+              ].map((chip) => {
+                const matched = allRegions.find((r) => r.name === chip.region);
+                const count = matched?.passedCount ?? 0;
+                const active = criteria.regionFilter === chip.region;
+                return (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => handleShowRegionOnMap(chip.region, false)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${
+                      active
+                        ? "bg-blue-700 text-white border-blue-700 shadow-sm"
+                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50 hover:border-blue-300"
+                    }`}
+                  >
+                    {chip.label} <span className="opacity-75">({count})</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* TAB 1: MAP + TOP CARDS */}
           {tab === "explore" && (
             <div className="space-y-4">
               <MapView
-                complexes={passed}
-                best20Ids={best20Ids}
+                complexes={mapComplexes}
+                best20Ids={overallBest20Ids}
                 selectedId={selectedId}
+                activeRegionFilter={criteria.regionFilter}
+                onlyBest20OnMap={onlyBest20OnMap}
+                focusComplexId={focusComplexId}
                 workplaces={workplaces}
-                onSelect={(c) => setSelectedId(c.id)}
+                onSelect={(c) => {
+                  setFocusComplexId(c.id);
+                  setSelectedId(c.id);
+                }}
+                onResetMapFilter={handleResetMapFilter}
+                onToggleBest20OnMap={() => setOnlyBest20OnMap((v) => !v)}
               />
 
               <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-amber-500" />
-                    실시간 추천 순위 (클릭 시 6대 사이트 링크 & Ctrl+V 매물가 반영)
+                    {criteria.regionFilter
+                      ? `${criteria.regionFilter} 추천 순위`
+                      : onlyBest20OnMap
+                        ? "BEST 20 아파트 집중 보기"
+                        : "실시간 추천 순위 (클릭 시 6대 사이트 링크 & Ctrl+V 매물가 반영)"}
                   </h2>
-                  <span className="text-xs text-slate-400">상위 {Math.min(passed.length, 24)}개 표시</span>
+                  <span className="text-xs text-slate-400">
+                    상위 {Math.min(mapComplexes.length, 24)}개 표시 (지도 {mapComplexes.length}단지)
+                  </span>
                 </div>
-                {passed.length === 0 ? (
+                {mapComplexes.length === 0 ? (
                   <div className="py-12 text-center text-sm text-slate-500">
                     현재 조건에 맞는 단지가 없습니다. 좌측 예산·면적·출근시간 슬라이더를 조금 넓혀보세요.
                   </div>
                 ) : (
                   <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
-                    {passed.slice(0, 24).map((c) => (
+                    {mapComplexes.slice(0, 24).map((c) => (
                       <div
                         key={c.id}
                         onClick={() => setSelectedId(c.id)}
@@ -523,43 +640,75 @@ export default function HomeFinderApp() {
           {/* TAB 2: BEST 5 REGIONS */}
           {tab === "best5" && (
             <div className="space-y-3">
-              {best5Regions.map((r) => (
-                <div
-                  key={r.regionBucket}
-                  className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs">
-                        BEST {r.rank}위
-                      </span>
-                      <h3 className="text-lg font-extrabold text-slate-900">{r.regionBucket}</h3>
-                      <span className="text-xs text-slate-500">{r.stationSummary}</span>
+              {overallBest5Regions.map((r) => {
+                const isSelectedRegion = criteria.regionFilter === r.regionBucket;
+                return (
+                  <div
+                    key={r.regionBucket}
+                    onClick={() => handleShowRegionOnMap(r.regionBucket, false)}
+                    className={`bg-white border rounded-2xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer transition hover:border-blue-400 hover:shadow-md ${
+                      isSelectedRegion ? "border-blue-600 ring-2 ring-blue-100" : "border-slate-200"
+                    }`}
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs">
+                          BEST {r.rank}위
+                        </span>
+                        <h3 className="text-lg font-extrabold text-slate-900">{r.regionBucket}</h3>
+                        <span className="text-xs text-slate-500">{r.stationSummary}</span>
+                      </div>
+                      <p className="text-xs text-slate-600">{r.reason}</p>
+                      <div className="text-xs text-slate-500">
+                        대표 단지: <strong className="text-slate-800">{r.topComplexNames.join(" · ")}</strong>
+                      </div>
                     </div>
-                    <p className="text-xs text-slate-600">{r.reason}</p>
-                    <div className="text-xs text-slate-500">
-                      대표 단지: <strong className="text-slate-800">{r.topComplexNames.join(" · ")}</strong>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="text-right text-xs text-slate-600">
+                        <div>평균 {r.avgPriceEok}억 (최저 {r.minPriceEok}억)</div>
+                        <div>남편 {r.avgHusbandMin}분 / 아내 {r.avgWifeMin}분</div>
+                        <div>통과 {r.totalPassedCount}개 · BEST20 {r.best20Count}개</div>
+                      </div>
+                      <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col items-center justify-center">
+                        <span className="text-[10px] text-blue-700 font-semibold">점수</span>
+                        <span className="text-lg font-extrabold text-blue-900">{r.avgTotalScore}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleShowRegionOnMap(r.regionBucket, false);
+                        }}
+                        className="px-3 py-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold inline-flex items-center gap-1 shadow-sm cursor-pointer"
+                      >
+                        <MapPin className="w-3.5 h-3.5" />
+                        지도 보기
+                      </button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 shrink-0">
-                    <div className="text-right text-xs text-slate-600">
-                      <div>평균 {r.avgPriceEok}억 (최저 {r.minPriceEok}억)</div>
-                      <div>남편 {r.avgHusbandMin}분 / 아내 {r.avgWifeMin}분</div>
-                      <div>통과 {r.totalPassedCount}개 · BEST20 {r.best20Count}개</div>
-                    </div>
-                    <div className="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col items-center justify-center">
-                      <span className="text-[10px] text-blue-700 font-semibold">점수</span>
-                      <span className="text-xl font-extrabold text-blue-900">{r.avgTotalScore}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
           {/* TAB 3: BEST 20 TABLE */}
           {(tab === "best20" || tab === "all") && (
             <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+              <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs text-slate-600">
+                  단지 행 클릭: 상세/매물 수정 ·{" "}
+                  <strong className="text-blue-700">지역명</strong> 또는{" "}
+                  <strong className="text-blue-700">지도 버튼</strong> 클릭: 해당 지역/단지 지도로 바로 이동
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleShowRegionOnMap(criteria.regionFilter, tab === "best20")}
+                  className="px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <MapPin className="w-3.5 h-3.5" />
+                  {tab === "best20" ? "BEST 20 지도에서 보기" : "현재 목록 지도에서 보기"}
+                </button>
+              </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-900 text-white">
@@ -574,6 +723,7 @@ export default function HomeFinderApp() {
                       <th className="px-3 py-3 text-center">남편/아내</th>
                       <th className="px-3 py-3 text-center">등하원</th>
                       <th className="px-3 py-3 text-center">점수</th>
+                      <th className="px-3 py-3 text-center">지도</th>
                       <th className="px-3 py-3">어린이집·초교</th>
                     </tr>
                   </thead>
@@ -587,8 +737,18 @@ export default function HomeFinderApp() {
                         <td className="px-3 py-2.5 text-center font-bold text-slate-800">
                           {c.rank}
                         </td>
-                        <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap">
-                          {c.regionBucket}
+                        <td className="px-3 py-2.5 whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleShowRegionOnMap(c.regionBucket, false);
+                            }}
+                            className="text-slate-600 hover:text-blue-700 hover:underline cursor-pointer text-left"
+                            title={`${c.regionBucket}만 지도에 필터링`}
+                          >
+                            {c.regionBucket}
+                          </button>
                         </td>
                         <td className="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">
                           {c.isFavorite && "★ "}
@@ -627,6 +787,20 @@ export default function HomeFinderApp() {
                         </td>
                         <td className="px-3 py-2.5 text-center font-extrabold text-blue-800">
                           {c.scores.total}
+                        </td>
+                        <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleShowComplexOnMap(c);
+                            }}
+                            className="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold inline-flex items-center gap-0.5 cursor-pointer"
+                            title="지도에서 위치 바로 보기"
+                          >
+                            <MapPin className="w-3 h-3" />
+                            위치
+                          </button>
                         </td>
                         <td className="px-3 py-2.5 text-slate-600 max-w-xs truncate">
                           {c.childcareSchool}
@@ -668,6 +842,7 @@ export default function HomeFinderApp() {
           onSaveListing={handleSaveListing}
           onResetListing={handleResetListing}
           onToggleFavorite={handleToggleFavorite}
+          onFocusOnMap={handleShowComplexOnMap}
         />
       )}
     </div>

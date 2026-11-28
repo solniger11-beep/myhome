@@ -9,20 +9,32 @@ interface Props {
   complexes: EvaluatedComplex[];
   best20Ids: Set<string>;
   selectedId: string | null;
+  activeRegionFilter: string;
+  onlyBest20OnMap: boolean;
+  focusComplexId: string | null;
   workplaces: { husband: WorkplacePoint; wife: WorkplacePoint };
   onSelect: (complex: EvaluatedComplex) => void;
+  onResetMapFilter: () => void;
+  onToggleBest20OnMap: () => void;
 }
 
 export default function MapView({
   complexes,
   best20Ids,
   selectedId,
+  activeRegionFilter,
+  onlyBest20OnMap,
+  focusComplexId,
   workplaces,
   onSelect,
+  onResetMapFilter,
+  onToggleBest20OnMap,
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
+  const markerMapRef = useRef<Map<string, L.CircleMarker>>(new Map());
+  const prevViewKeyRef = useRef<string>("");
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -45,17 +57,20 @@ export default function MapView({
       map.remove();
       mapRef.current = null;
       layerRef.current = null;
+      markerMapRef.current.clear();
     };
   }, [workplaces.husband, workplaces.wife]);
 
   useEffect(() => {
+    const map = mapRef.current;
     const group = layerRef.current;
-    if (!group) return;
+    if (!map || !group) return;
     group.clearLayers();
+    markerMapRef.current.clear();
 
     const mid = getMidpoint(workplaces.husband, workplaces.wife);
 
-    // Midpoint corridor circle (8km)
+    // Midpoint corridor circle (8.5km)
     L.circle([mid.lat, mid.lng], {
       radius: 8500,
       color: "#6366f1",
@@ -96,7 +111,7 @@ export default function MapView({
     // Apartment markers
     for (const c of complexes) {
       const isBest20 = best20Ids.has(c.id);
-      const isSelected = c.id === selectedId;
+      const isSelected = c.id === selectedId || c.id === focusComplexId;
 
       let fillColor = "#2563eb"; // 적합(안정)
       if (c.resolvedPrice.budgetFit === "적합(여유)") fillColor = "#059669";
@@ -104,16 +119,17 @@ export default function MapView({
       else if (c.resolvedPrice.budgetFit === "예산초과") fillColor = "#dc2626";
 
       const marker = L.circleMarker([c.lat, c.lng], {
-        radius: isSelected ? 10 : isBest20 ? 8 : 6,
+        radius: isSelected ? 11 : isBest20 ? 8.5 : 6.5,
         color: isSelected ? "#0f172a" : isBest20 ? "#f59e0b" : "#ffffff",
-        weight: isSelected ? 3 : isBest20 ? 2.5 : 1.5,
+        weight: isSelected ? 3.5 : isBest20 ? 2.5 : 1.5,
         fillColor,
-        fillOpacity: isBest20 ? 0.92 : 0.72,
+        fillOpacity: isSelected ? 1 : isBest20 ? 0.94 : 0.78,
       });
 
       marker.bindTooltip(
         `<div style="font-size:12px;line-height:1.4;">
           <strong>${c.rank ? `#${c.rank} ` : ""}${c.name}</strong><br/>
+          ${c.regionBucket}<br/>
           ${c.resolvedPrice.representativeEok}억 (${c.resolvedPrice.priceType}) · ${c.exclusiveAreaM2}㎡<br/>
           남편 ${c.husbandCommuteMin}분 / 아내 ${c.wifeCommuteMin}분 · 점수 ${c.scores.total}
         </div>`,
@@ -122,12 +138,83 @@ export default function MapView({
 
       marker.on("click", () => onSelect(c));
       marker.addTo(group);
+      markerMapRef.current.set(c.id, marker);
     }
-  }, [complexes, best20Ids, selectedId, workplaces, onSelect]);
+
+    // Auto-zoom when region filter, BEST20 mode, or focused complex changes
+    const viewKey = `${activeRegionFilter}|${onlyBest20OnMap}|${focusComplexId || ""}|${complexes.length}`;
+    if (viewKey !== prevViewKeyRef.current) {
+      prevViewKeyRef.current = viewKey;
+
+      if (focusComplexId) {
+        const target = complexes.find((x) => x.id === focusComplexId);
+        if (target) {
+          map.flyTo([target.lat, target.lng], 14, { duration: 0.55 });
+          const m = markerMapRef.current.get(target.id);
+          if (m) m.openTooltip();
+          return;
+        }
+      }
+
+      if ((activeRegionFilter || onlyBest20OnMap) && complexes.length > 0) {
+        if (complexes.length === 1) {
+          map.flyTo([complexes[0].lat, complexes[0].lng], 14, { duration: 0.55 });
+        } else {
+          const bounds = L.latLngBounds(
+            complexes.map((c) => [c.lat, c.lng] as [number, number])
+          );
+          map.fitBounds(bounds, { padding: [52, 52], maxZoom: 14, animate: true });
+        }
+      } else if (!activeRegionFilter && !onlyBest20OnMap) {
+        map.flyTo([mid.lat, mid.lng], 11, { duration: 0.5 });
+      }
+    }
+  }, [
+    complexes,
+    best20Ids,
+    selectedId,
+    activeRegionFilter,
+    onlyBest20OnMap,
+    focusComplexId,
+    workplaces,
+    onSelect,
+  ]);
 
   return (
-    <div className="relative w-full h-[460px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+    <div className="relative w-full h-[480px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
       <div ref={containerRef} className="w-full h-full" />
+
+      {/* Top-right floating active map filter controls */}
+      <div className="absolute top-3 right-3 z-[400] flex flex-wrap items-center justify-end gap-1.5 max-w-[85%]">
+        <button
+          type="button"
+          onClick={onToggleBest20OnMap}
+          className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold shadow border backdrop-blur cursor-pointer transition ${
+            onlyBest20OnMap
+              ? "bg-amber-500 text-white border-amber-600"
+              : "bg-white/95 text-slate-700 border-slate-200 hover:bg-amber-50"
+          }`}
+        >
+          {onlyBest20OnMap ? "★ BEST 20만 표시 중" : "★ BEST 20만 보기"}
+        </button>
+
+        {(activeRegionFilter || onlyBest20OnMap) && (
+          <div className="bg-slate-900/90 text-white backdrop-blur px-3 py-1.5 rounded-xl shadow text-[11px] flex items-center gap-2">
+            <span className="font-semibold truncate max-w-[200px]">
+              {activeRegionFilter || "BEST 20"} ({complexes.length}단지)
+            </span>
+            <button
+              type="button"
+              onClick={onResetMapFilter}
+              className="px-1.5 py-0.5 rounded-md bg-white/20 hover:bg-white/30 text-[10px] font-bold cursor-pointer"
+            >
+              전체보기
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Legend */}
       <div className="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur px-3 py-2 rounded-xl border border-slate-200 shadow text-[11px] flex flex-wrap gap-3 text-slate-700">
         <span className="flex items-center gap-1">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" /> 여유(≤11.5억)

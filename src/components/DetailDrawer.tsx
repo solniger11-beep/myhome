@@ -24,6 +24,7 @@ interface Props {
   onSaveListing: (override: ListingOverride) => Promise<void>;
   onResetListing: (complexId: string) => Promise<void>;
   onToggleFavorite: (complexId: string) => Promise<void>;
+  onFocusOnMap?: (complex: EvaluatedComplex) => void;
 }
 
 export default function DetailDrawer({
@@ -33,6 +34,7 @@ export default function DetailDrawer({
   onSaveListing,
   onResetListing,
   onToggleFavorite,
+  onFocusOnMap,
 }: Props) {
   const [pasteText, setPasteText] = useState("");
   const [parsed, setParsed] = useState<ParsedListingSummary | null>(null);
@@ -129,6 +131,17 @@ export default function DetailDrawer({
             </p>
           </div>
           <div className="flex items-center gap-1.5">
+            {onFocusOnMap && (
+              <button
+                type="button"
+                onClick={() => onFocusOnMap(complex)}
+                className="px-2.5 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                title="지도에서 이 단지 위치 바로 보기"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                지도
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onToggleFavorite(complex.id)}
