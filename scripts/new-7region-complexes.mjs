@@ -3,7 +3,7 @@ export const NEW_7REGION_COMPLEXES = [
   {
     id: "APT-174",
     name: "판교밸리 호반써밋",
-    regionBucket: "성남 수정·고등권 (판교밸리)",
+    regionBucket: "성남 수정구 고등동 (판교밸리)",
     regionMajor: "성남 수정구",
     regionDetail: "성남 수정 고등동",
     lawdCd: "41131",
@@ -37,7 +37,7 @@ export const NEW_7REGION_COMPLEXES = [
   {
     id: "APT-175",
     name: "판교밸리 제일풍경채",
-    regionBucket: "성남 수정·고등권 (판교밸리)",
+    regionBucket: "성남 수정구 고등동 (판교밸리)",
     regionMajor: "성남 수정구",
     regionDetail: "성남 수정 고등동",
     lawdCd: "41131",
@@ -71,7 +71,7 @@ export const NEW_7REGION_COMPLEXES = [
   {
     id: "APT-176",
     name: "판교밸리 포레자이",
-    regionBucket: "성남 수정·고등권 (판교밸리)",
+    regionBucket: "성남 수정구 고등동 (판교밸리)",
     regionMajor: "성남 수정구",
     regionDetail: "성남 수정 고등동",
     lawdCd: "41131",
@@ -105,7 +105,7 @@ export const NEW_7REGION_COMPLEXES = [
   {
     id: "APT-177",
     name: "판교밸리 자이 (1~3단지)",
-    regionBucket: "성남 수정·고등권 (판교밸리)",
+    regionBucket: "성남 수정구 고등동 (판교밸리)",
     regionMajor: "성남 수정구",
     regionDetail: "성남 수정 고등동",
     lawdCd: "41131",
@@ -173,7 +173,7 @@ export const NEW_7REGION_COMPLEXES = [
   {
     id: "APT-179",
     name: "강남한양수자인 (세곡2지구 4단지)",
-    regionBucket: "서울 강남권 (자곡·세곡)",
+    regionBucket: "서울 강남구 (자곡·세곡·역삼)",
     regionMajor: "서울 강남구",
     regionDetail: "서울 강남 자곡동",
     lawdCd: "11680",
@@ -547,7 +547,7 @@ export const NEW_7REGION_COMPLEXES = [
   {
     id: "APT-190",
     name: "무지개마을 4단지 주공 (리모델링 2027.01 입주)",
-    regionBucket: "성남 분당구 구미·서현·야탑",
+    regionBucket: "성남 분당구 (구미·서현·야탑)",
     regionMajor: "성남 분당구",
     regionDetail: "성남 분당 구미동",
     lawdCd: "41135",
@@ -581,7 +581,7 @@ export const NEW_7REGION_COMPLEXES = [
   {
     id: "APT-191",
     name: "무지개마을 1단지 대림",
-    regionBucket: "성남 분당구 구미·서현·야탑",
+    regionBucket: "성남 분당구 (구미·서현·야탑)",
     regionMajor: "성남 분당구",
     regionDetail: "성남 분당 구미동",
     lawdCd: "41135",

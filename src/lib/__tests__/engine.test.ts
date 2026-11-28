@@ -110,7 +110,7 @@ describe("commuteSimulator & full seed scoring", () => {
     expect(tl.riskGrade).toBe("최상");
   });
 
-  it("filters 191 seeded complexes (incl. 18 new 7-region complexes) into BEST 5 regions and BEST 20 apartments strictly under 14억 & >= 58m2", () => {
+  it("filters 237 seeded complexes with zero duplicate IDs/names and valid canonical regions into BEST 5 regions and BEST 20 apartments strictly under 14억 & >= 58m2", () => {
     const seed = loadSeedData();
     const { all, passed, best20, best5Regions } = evaluateAllComplexes(
       seed.complexes,
@@ -118,7 +118,44 @@ describe("commuteSimulator & full seed scoring", () => {
       DEFAULT_CRITERIA,
       seed.defaultWorkplaces
     );
-    expect(all.length).toBe(191);
+    expect(all.length).toBe(237);
+
+    // Zero duplicate IDs or normalized complex names
+    const idSet = new Set<string>();
+    const nameSet = new Set<string>();
+    for (const c of seed.complexes) {
+      expect(idSet.has(c.id)).toBe(false);
+      idSet.add(c.id);
+      const normName = c.name.replace(/\s+/g, "").replace(/아파트$/g, "").toLowerCase();
+      expect(nameSet.has(normName)).toBe(false);
+      nameSet.add(normName);
+      expect(c.lat).toBeGreaterThan(36.8);
+      expect(c.lat).toBeLessThan(37.8);
+      expect(c.lng).toBeGreaterThan(126.5);
+      expect(c.lng).toBeLessThan(127.6);
+      expect(c.regionBucket).not.toBe("수원 영통·광교권");
+      expect(c.regionBucket).not.toBe("성남 분당구 구미·서현·야탑");
+      expect(c.regionBucket).not.toBe("성남 수정·고등권 (판교밸리)");
+      expect(c.regionBucket).not.toBe("서울 강남권 (자곡·세곡)");
+    }
+
+    // Verify requested new regions are present and excluded regions (과천) are absent
+    const buckets = new Set(seed.complexes.map((x) => x.regionBucket));
+    expect(buckets.has("수원 광교 (이의·웰빙타운)")).toBe(true);
+    expect(buckets.has("성남 판교 대장지구")).toBe(true);
+    expect(buckets.has("서울 광진구 (자양·구의동)")).toBe(true);
+    expect(buckets.has("용인 기흥구 (흥덕·영덕동)")).toBe(true);
+    expect(buckets.has("용인 수지 신봉동")).toBe(true);
+    expect(buckets.has("위례신도시 (성남 창곡·하남 학암)")).toBe(true);
+    expect(buckets.has("의왕 (포일·청계·백운밸리)")).toBe(true);
+    expect(buckets.has("안양 동안구 (인덕원·평촌·관양)")).toBe(true);
+    expect(buckets.has("성남 수정구 (신촌·금토지구)")).toBe(true);
+    expect(buckets.has("서울 강동·마포·영등포·구로·금천권")).toBe(true);
+    expect(buckets.has("수원 권선·장안·호매실")).toBe(true);
+    expect(buckets.has("화성 동탄신도시")).toBe(true);
+    expect(buckets.has("용인 처인구 (역북·고림)")).toBe(true);
+    expect(Array.from(buckets).some((b) => b.includes("과천"))).toBe(false);
+
     expect(passed.length).toBeGreaterThanOrEqual(20);
     expect(best20.length).toBe(20);
     expect(best5Regions.length).toBe(5);
@@ -126,6 +163,7 @@ describe("commuteSimulator & full seed scoring", () => {
       expect(apt.resolvedPrice.representativeEok).toBeLessThan(14);
       expect(apt.exclusiveAreaM2).toBeGreaterThanOrEqual(58);
       expect(apt.husbandCommuteMin).toBeLessThanOrEqual(60);
+      expect(apt.wifeCommuteMin).toBeLessThanOrEqual(70);
     }
   });
 });

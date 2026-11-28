@@ -286,7 +286,7 @@ export default function HomeFinderApp() {
               <div className="flex items-center gap-2">
                 <h1 className="font-extrabold text-base tracking-tight">HomeFinder Live</h1>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
-                  100% 무료 · 2026-11-28 7대지역 보강
+                  100% 무료 · 2026-11-28 수도권 전권역 보강
                 </span>
               </div>
               <p className="text-[11px] text-slate-300">{sourceSummary}</p>
@@ -378,19 +378,26 @@ export default function HomeFinderApp() {
             })}
           </div>
 
-          {/* Quick 7-Region Filter Bar */}
+          {/* Quick Region Filter Bar */}
           <div className="flex flex-wrap items-center gap-1.5 bg-white px-3 py-2 rounded-2xl border border-slate-200 shadow-sm">
             <span className="text-[11px] font-bold text-slate-500 mr-1">지역 바로보기:</span>
             {[
               { label: "전체", region: "" },
-              { label: "분당구", region: "성남 분당구 (구미·서현·야탑)" },
-              { label: "서초·양재", region: "서울 서초·양재권" },
-              { label: "강남구", region: "서울 강남구 (자곡·세곡·역삼)" },
-              { label: "송파구", region: "서울 송파구 (거여·마천·풍납)" },
-              { label: "수정구(판교밸리)", region: "성남 수정구 고등동 (판교밸리)" },
-              { label: "동작·관악", region: "서울 동작·관악권 (사당·상도·봉천)" },
               { label: "수지 성복·상현", region: "용인 수지 성복·상현동" },
+              { label: "광교 웰빙타운", region: "수원 광교 (이의·웰빙타운)" },
+              { label: "기흥 흥덕", region: "용인 기흥구 (흥덕·영덕동)" },
+              { label: "수지 신봉", region: "용인 수지 신봉동" },
               { label: "수지 동천", region: "용인 수지 동천동" },
+              { label: "판교 대장", region: "성남 판교 대장지구" },
+              { label: "분당구", region: "성남 분당구 (구미·서현·야탑)" },
+              { label: "수정구(판교밸리)", region: "성남 수정구 고등동 (판교밸리)" },
+              { label: "수정구(신촌·금토)", region: "성남 수정구 (신촌·금토지구)" },
+              { label: "의왕 포일·백운", region: "의왕 (포일·청계·백운밸리)" },
+              { label: "안양 평촌", region: "안양 동안구 (인덕원·평촌·관양)" },
+              { label: "서울 동작·관악", region: "서울 동작·관악권 (사당·상도·봉천)" },
+              { label: "서울 광진", region: "서울 광진구 (자양·구의동)" },
+              { label: "서울 서초·강남", region: "서울 서초·양재권" },
+              { label: "서울 송파", region: "서울 송파구 (거여·마천·풍납)" },
             ].map((chip) => {
               const matched = chip.region
                 ? allRegions.find((r) => r.name === chip.region)

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NEW_7REGION_COMPLEXES } from "./new-7region-complexes.mjs";
+import { EXPANDED_REGION_COMPLEXES } from "./new-expanded-regions.mjs";
 
 const SWARM_DIR =
   "C:\\Users\\eupho\\.gemini\\antigravity\\brain\\42dc6027-d489-4f36-b17a-c73732550e44\\scratch\\swarm_work";
@@ -381,26 +382,75 @@ function parseHouseholds(val) {
   return m ? Number(m[1]) : null;
 }
 
+const KNOWN_COMPLETION_YEARS = {
+  "황학동롯데캐슬베네치아": 2008,
+  "신당KCC스위첸": 2019,
+  "청솔마을(한라)": 1995,
+  "까치마을(1단지)(대우롯데선경)": 1995,
+  "까치마을(3단지)(신원)": 1995,
+  "한솔마을(2단지)(LG)": 1994,
+  "상록마을(우성)1": 1995,
+  "한솔마을(6단지)(주공)": 1994,
+  "미켈란쉐르빌": 2003,
+  "광교에듀타운자이2단지": 2012,
+  "광교에듀타운자이1단지": 2012,
+  "광교센트럴뷰": 2012,
+  "자연앤힐스테이트": 2012,
+  "자연앤자이3단지": 2012,
+  "광교더힐아파트": 2013,
+  "신정현대프라임2단지": 2000,
+  "역삼I'PARK": 2006,
+  "논현아이파크": 2020,
+  "매탄위브하늘채": 2008,
+  "동수원자이1차": 2001,
+  "현대힐스테이트(매탄)": 2006,
+  "영통포레파크원": 1997,
+  "벽적골9단지주공": 1997,
+  "신나무실신원": 1998,
+  "영통e편한세상": 2002,
+};
+
 function canonicalizeRegionBucket(rawBucket, regionMajor, regionDetail) {
   const hay = `${rawBucket || ""} ${regionMajor || ""} ${regionDetail || ""}`;
+  // 1) 용인 수지 (세부 동별 분리)
   if (hay.includes("동천")) return "용인 수지 동천동";
+  if (hay.includes("신봉")) return "용인 수지 신봉동";
   if (hay.includes("성복") || hay.includes("상현")) return "용인 수지 성복·상현동";
   if (hay.includes("풍덕천") || hay.includes("죽전")) return "용인 수지 풍덕천·죽전동";
+  // 2) 용인 기흥 / 처인 (흥덕 vs 보정·마북 vs 처인 분리)
+  if (hay.includes("흥덕") || hay.includes("영덕")) return "용인 기흥구 (흥덕·영덕동)";
   if (hay.includes("보정") || hay.includes("마북") || hay.includes("구성") || hay.includes("기흥")) {
     return "용인 기흥구 (보정·마북)";
+  }
+  if (hay.includes("처인") || hay.includes("역북") || hay.includes("고림") || hay.includes("남사")) {
+    return "용인 처인구 (역북·고림)";
+  }
+  // 3) 수원 권선·장안·호매실 (분당 정자동과 혼동 방지를 위해 최우선 분리)
+  if (hay.includes("권선") || hay.includes("장안") || hay.includes("호매실") || hay.includes("화서")) {
+    return "수원 권선·장안·호매실";
+  }
+  // 4) 성남 판교 대장 · 고등 · 신촌/금토 · 위례 · 분당 · 구도심 (우선순위 엄격 적용)
+  if (hay.includes("대장")) return "성남 판교 대장지구";
+  if (hay.includes("위례") || hay.includes("창곡") || hay.includes("학암")) {
+    return "위례신도시 (성남 창곡·하남 학암)";
+  }
+  if (hay.includes("신촌") || hay.includes("금토") || hay.includes("시흥동")) {
+    return "성남 수정구 (신촌·금토지구)";
   }
   if (hay.includes("고등") || hay.includes("판교밸리")) {
     return "성남 수정구 고등동 (판교밸리)";
   }
   if (
-    hay.includes("분당") ||
-    hay.includes("구미") ||
-    hay.includes("서현") ||
-    hay.includes("야탑") ||
-    hay.includes("정자") ||
-    hay.includes("이매") ||
-    hay.includes("수내") ||
-    hay.includes("금곡")
+    !hay.includes("수원") &&
+    (hay.includes("분당") ||
+      hay.includes("구미") ||
+      hay.includes("서현") ||
+      hay.includes("야탑") ||
+      hay.includes("정자") ||
+      hay.includes("이매") ||
+      hay.includes("수내") ||
+      hay.includes("금곡") ||
+      hay.includes("판교"))
   ) {
     return "성남 분당구 (구미·서현·야탑)";
   }
@@ -417,13 +467,46 @@ function canonicalizeRegionBucket(rawBucket, regionMajor, regionDetail) {
   ) {
     return "성남 수정·중원권 (구도심·도촌·여수)";
   }
-  if (hay.includes("광교") || hay.includes("영통") || hay.includes("매탄") || hay.includes("수원")) {
-    return "수원 영통·광교권";
+  // 5) 수원 광교 vs 영통·매탄 분리
+  if (hay.includes("광교") || hay.includes("이의") || hay.includes("웰빙타운")) {
+    return "수원 광교 (이의·웰빙타운)";
+  }
+  if (hay.includes("영통") || hay.includes("매탄") || hay.includes("수원")) {
+    return "수원 영통·매탄권";
+  }
+  // 5) 의왕 · 안양 · 화성 동탄
+  if (hay.includes("의왕") || hay.includes("포일") || hay.includes("백운") || hay.includes("학의") || hay.includes("청계동(의왕)")) {
+    return "의왕 (포일·청계·백운밸리)";
+  }
+  if (hay.includes("안양") || hay.includes("평촌") || hay.includes("관양") || hay.includes("호계") || hay.includes("인덕원")) {
+    return "안양 동안구 (인덕원·평촌·관양)";
+  }
+  if (hay.includes("동탄") || hay.includes("화성")) {
+    return "화성 동탄신도시";
+  }
+  // 6) 서울특별시 권역별 분리
+  if (hay.includes("광진") || hay.includes("자양") || hay.includes("구의")) {
+    return "서울 광진구 (자양·구의동)";
+  }
+  if (
+    hay.includes("강동") ||
+    hay.includes("길동") ||
+    hay.includes("고덕") ||
+    hay.includes("마포") ||
+    hay.includes("성산") ||
+    hay.includes("영등포") ||
+    hay.includes("신길") ||
+    hay.includes("구로") ||
+    hay.includes("신도림") ||
+    hay.includes("금천") ||
+    hay.includes("독산")
+  ) {
+    return "서울 강동·마포·영등포·구로·금천권";
   }
   if (hay.includes("서초") || hay.includes("양재") || hay.includes("우면")) {
     return "서울 서초·양재권";
   }
-  if (hay.includes("강남") || hay.includes("자곡") || hay.includes("세곡") || hay.includes("역삼")) {
+  if (hay.includes("강남") || hay.includes("자곡") || hay.includes("세곡") || hay.includes("역삼") || hay.includes("논현")) {
     return "서울 강남구 (자곡·세곡·역삼)";
   }
   if (hay.includes("송파") || hay.includes("거여") || hay.includes("마천") || hay.includes("풍납")) {
@@ -440,9 +523,15 @@ function canonicalizeRegionBucket(rawBucket, regionMajor, regionDetail) {
   ) {
     return "서울 동작·관악권 (사당·상도·봉천)";
   }
-  if (hay.includes("용산")) return "서울 용산구";
-  if (hay.includes("성동")) return "서울 성동구";
-  if (hay.includes("중구")) return "서울 중구";
+  if (hay.includes("용산") || hay.includes("한남") || hay.includes("보광") || hay.includes("이태원") || hay.includes("후암") || hay.includes("삼각")) {
+    return "서울 용산구";
+  }
+  if (hay.includes("성동") || hay.includes("옥수") || hay.includes("마장") || hay.includes("왕십리")) {
+    return "서울 성동구";
+  }
+  if (hay.includes("중구") || hay.includes("신당") || hay.includes("약수") || hay.includes("황학")) {
+    return "서울 중구";
+  }
   return rawBucket || regionMajor || regionDetail || "수도권 기타";
 }
 
@@ -523,7 +612,10 @@ for (const item of rawJson.complexes || []) {
     station: geo.station,
     lat: geo.lat,
     lng: geo.lng,
-    completionYear: parseYear(item.completion_year ?? v?.completion_households),
+    completionYear:
+      parseYear(item.completion_year ?? v?.completion_households) ??
+      KNOWN_COMPLETION_YEARS[item.complex_name] ??
+      null,
     households: parseHouseholds(item.households ?? v?.completion_households),
     exclusiveAreaM2: Number(areaM2.toFixed(2)),
     areaDisplay: `${Number(areaM2.toFixed(1))}㎡ (약 ${Math.round(areaM2 / 2.48)}평형)`,
@@ -551,18 +643,69 @@ for (const item of rawJson.complexes || []) {
   });
 }
 
-// 2026-11-28 분당·양재·서초·강남·송파·성남 수정구(고등)·동작구 7대지역 신규 조건충족 18개 단지 병합 (중복 방지)
-const existingNames = new Set(seeded.map((x) => x.name.replace(/\s+/g, "")));
+// 2026-11-28 7대지역(18단지) + 누락지역 전면보강(46단지) 병합 + 엄격 중복/오류 검증
+function normalizeComplexKey(name) {
+  return String(name || "")
+    .replace(/\s+/g, "")
+    .replace(/아파트$/g, "")
+    .toLowerCase();
+}
+
+const existingIds = new Set(seeded.map((x) => x.id));
+const existingNames = new Set(seeded.map((x) => normalizeComplexKey(x.name)));
 let addedNewCount = 0;
+let addedExpandedCount = 0;
+
 for (const nc of NEW_7REGION_COMPLEXES) {
-  if (!existingNames.has(nc.name.replace(/\s+/g, ""))) {
+  const key = normalizeComplexKey(nc.name);
+  if (!existingNames.has(key) && !existingIds.has(nc.id)) {
     seeded.push({
       ...nc,
       regionBucket: canonicalizeRegionBucket(nc.regionBucket, nc.regionMajor, nc.regionDetail),
     });
+    existingNames.add(key);
+    existingIds.add(nc.id);
     addedNewCount++;
   }
 }
+
+for (const ec of EXPANDED_REGION_COMPLEXES) {
+  const key = normalizeComplexKey(ec.name);
+  if (!existingNames.has(key) && !existingIds.has(ec.id)) {
+    seeded.push({
+      ...ec,
+      regionBucket: canonicalizeRegionBucket(ec.regionBucket, ec.regionMajor, ec.regionDetail),
+    });
+    existingNames.add(key);
+    existingIds.add(ec.id);
+    addedExpandedCount++;
+  }
+}
+
+// 최종 정합성 자가 검증 (중복 ID/단지명·좌표·가격 오류 시 즉시 실패)
+const seenIdCheck = new Set();
+const seenNameCheck = new Set();
+for (const c of seeded) {
+  if (seenIdCheck.has(c.id)) throw new Error(`Duplicate ID detected: ${c.id}`);
+  seenIdCheck.add(c.id);
+  const nk = normalizeComplexKey(c.name);
+  if (seenNameCheck.has(nk)) throw new Error(`Duplicate complex name detected: ${c.name}`);
+  seenNameCheck.add(nk);
+  if (!c.lat || !c.lng || c.lat < 36.8 || c.lat > 37.8 || c.lng < 126.5 || c.lng > 127.6) {
+    throw new Error(`Invalid coordinates for ${c.id} ${c.name}: (${c.lat}, ${c.lng})`);
+  }
+  if (!c.exclusiveAreaM2 || c.exclusiveAreaM2 <= 0) {
+    throw new Error(`Invalid area for ${c.id} ${c.name}`);
+  }
+  if (!c.lastTradeEok || c.lastTradeEok <= 0) {
+    throw new Error(`Invalid lastTradeEok for ${c.id} ${c.name}`);
+  }
+  if (c.hasActiveListing && (!c.listingPriceEok || c.listingPriceEok <= 0)) {
+    throw new Error(`Missing listingPriceEok for active listing ${c.id} ${c.name}`);
+  }
+}
+
+const uniqueBuckets = new Set(seeded.map((x) => x.regionBucket));
 
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 fs.writeFileSync(
@@ -570,7 +713,7 @@ fs.writeFileSync(
   JSON.stringify(
     {
       generatedAt: "2026-11-28",
-      sourceSummary: `기존 8개 엑셀 173단지 + 7대 핵심지역(분당·양재·강남·송파·수정구·서초·동작) 신규 ${addedNewCount}단지 = 총 ${seeded.length}단지 (2026-11-28 실매물 검증)`,
+      sourceSummary: `기존 173단지 + 7대지역 ${addedNewCount}단지 + 누락전권역(광교웰빙·대장·광진·흥덕·신봉·위례·의왕·평촌·신촌금토 등) ${addedExpandedCount}단지 = 총 ${seeded.length}단지 · ${uniqueBuckets.size}개 권역 (2026-11-28 실매물·중복·오류 전수검증)`,
       defaultWorkplaces: {
         husband: {
           label: "광교 SK VIEW 레이크타워 (남편 직장)",
@@ -594,9 +737,9 @@ fs.writeFileSync(
 );
 
 const withListing = seeded.filter((c) => c.hasActiveListing).length;
-const updatedToday = seeded.filter((c) => c.verifiedDate === "2026-11-27").length;
+const updatedToday = seeded.filter((c) => c.verifiedDate === "2026-11-28").length;
 console.log(
-  `Seeded ${seeded.length} complexes (activeListing=${withListing}, fallbackTrade=${
+  `Seeded ${seeded.length} complexes across ${uniqueBuckets.size} buckets (activeListing=${withListing}, fallbackTrade=${
     seeded.length - withListing
-  }, nov27Reverified=${updatedToday}) -> ${OUT_FILE}`
+  }, nov28Verified=${updatedToday}) -> ${OUT_FILE}`
 );
