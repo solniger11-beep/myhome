@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { EvaluatedComplex, FavoriteMeta, FavoriteStatus } from "@/lib/types";
+import { EvaluatedComplex, FavoriteMeta, FavoriteStatus, VisitReview } from "@/lib/types";
+import { getVisitReviewSummary } from "@/lib/shareSync";
+import VisitReviewCard from "./VisitReviewCard";
 import {
   Star,
   MapPin,
@@ -15,6 +17,9 @@ import {
   SlidersHorizontal,
   StickyNote,
   ExternalLink,
+  Scale,
+  ClipboardCheck,
+  Share2,
 } from "lucide-react";
 
 const STATUS_OPTIONS: FavoriteStatus[] = ["1순위후보", "임장예정", "임장완료", "관심", "보류"];
@@ -40,29 +45,51 @@ type SortKey = "score" | "price" | "husband" | "wife" | "status" | "recent";
 interface Props {
   favoriteComplexes: EvaluatedComplex[];
   favoriteMeta: Record<string, FavoriteMeta>;
+  visitReviews: Record<string, VisitReview>;
+  compareIds: Set<string>;
+  copiedShareLink: boolean;
   exporting: boolean;
   onUpdateMeta: (meta: FavoriteMeta) => Promise<void>;
+  onSaveVisitReview: (review: VisitReview) => Promise<void>;
+  onToggleCompare: (id: string) => Promise<void>;
   onRemoveFavorites: (ids: string[]) => Promise<void>;
   onSelectComplex: (complex: EvaluatedComplex) => void;
   onShowOnMap: (complex?: EvaluatedComplex) => void;
   onExportFavoritesExcel: () => Promise<void>;
+  onCopyShareUrl: () => Promise<void>;
 }
 
 export default function FavoritesPanel({
   favoriteComplexes,
   favoriteMeta,
+  visitReviews,
+  compareIds,
+  copiedShareLink,
   exporting,
   onUpdateMeta,
+  onSaveVisitReview,
+  onToggleCompare,
   onRemoveFavorites,
   onSelectComplex,
   onShowOnMap,
   onExportFavoritesExcel,
+  onCopyShareUrl,
 }: Props) {
   const [statusFilter, setStatusFilter] = useState<FavoriteStatus | "ALL">("ALL");
   const [sortKey, setSortKey] = useState<SortKey>("score");
   const [memoDrafts, setMemoDrafts] = useState<Record<string, string>>({});
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [openChecklistIds, setOpenChecklistIds] = useState<Set<string>>(new Set());
   const [copiedToast, setCopiedToast] = useState(false);
+
+  const toggleChecklistOpen = (id: string) => {
+    setOpenChecklistIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const getMeta = (id: string): FavoriteMeta =>
     favoriteMeta[id] || {
@@ -258,6 +285,23 @@ export default function FavoritesPanel({
             </button>
             <button
               type="button"
+              onClick={onCopyShareUrl}
+              className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
+            >
+              {copiedShareLink ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-300" />
+                  부부 동기화 링크 복사됨!
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-3.5 h-3.5" />
+                  부부 동기화 링크
+                </>
+              )}
+            </button>
+            <button
+              type="button"
               onClick={handleCopyShareSummary}
               className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
@@ -393,6 +437,10 @@ export default function FavoritesPanel({
         <div className="space-y-3">
           {filteredAndSorted.map((c) => {
             const meta = getMeta(c.id);
+            const rev = visitReviews[c.id];
+            const { checkedCount, avgRating } = getVisitReviewSummary(rev);
+            const isCompared = compareIds.has(c.id);
+            const checklistOpen = openChecklistIds.has(c.id);
             const draftMemo = memoDrafts[c.id] ?? meta.memo;
             const checked = selectedIds.has(c.id);
             return (
@@ -485,6 +533,31 @@ export default function FavoritesPanel({
                     </select>
                     <button
                       type="button"
+                      onClick={() => onToggleCompare(c.id)}
+                      className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
+                        isCompared
+                          ? "bg-indigo-600 text-white border-indigo-700"
+                          : "bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border-indigo-200"
+                      }`}
+                    >
+                      <Scale className="w-3.5 h-3.5" />
+                      {isCompared ? "비교중" : "+비교"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleChecklistOpen(c.id)}
+                      className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
+                        checklistOpen || checkedCount > 0 || avgRating !== null
+                          ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+                          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                      }`}
+                      title="현장 임장 체크리스트 & 부부 별점 열기/접기"
+                    >
+                      <ClipboardCheck className="w-3.5 h-3.5" />
+                      임장 {checkedCount}/5{avgRating !== null ? ` · ★${avgRating}` : ""}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => onShowOnMap(c)}
                       className="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                     >
@@ -538,6 +611,18 @@ export default function FavoritesPanel({
                     </button>
                   )}
                 </div>
+
+                {/* Expandable Visit Checklist & Couple Rating */}
+                {checklistOpen && (
+                  <div className="mt-3 pl-7">
+                    <VisitReviewCard
+                      complexId={c.id}
+                      review={rev}
+                      compact
+                      onSave={onSaveVisitReview}
+                    />
+                  </div>
+                )}
               </div>
             );
           })}

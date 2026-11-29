@@ -14,6 +14,7 @@ interface Props {
   activeRegionFilter: string;
   onlyBest20OnMap: boolean;
   onlyFavoritesOnMap: boolean;
+  onlyCompareOnMap: boolean;
   focusComplexId: string | null;
   workplaces: { husband: WorkplacePoint; wife: WorkplacePoint };
   onSelect: (complex: EvaluatedComplex) => void;
@@ -31,6 +32,7 @@ export default function MapView({
   activeRegionFilter,
   onlyBest20OnMap,
   onlyFavoritesOnMap,
+  onlyCompareOnMap,
   focusComplexId,
   workplaces,
   onSelect,
@@ -183,8 +185,8 @@ export default function MapView({
       }
     }
 
-    // Auto-zoom when region filter, BEST20 mode, Favorites mode, or focused complex changes
-    const viewKey = `${activeRegionFilter}|${onlyBest20OnMap}|${onlyFavoritesOnMap}|${focusComplexId || ""}|${complexes.length}`;
+    // Auto-zoom when region filter, BEST20 mode, Favorites mode, Compare mode, or focused complex changes
+    const viewKey = `${activeRegionFilter}|${onlyBest20OnMap}|${onlyFavoritesOnMap}|${onlyCompareOnMap}|${focusComplexId || ""}|${complexes.length}`;
     if (viewKey !== prevViewKeyRef.current) {
       prevViewKeyRef.current = viewKey;
 
@@ -200,7 +202,10 @@ export default function MapView({
         }
       }
 
-      if ((activeRegionFilter || onlyBest20OnMap || onlyFavoritesOnMap) && complexes.length > 0) {
+      if (
+        (activeRegionFilter || onlyBest20OnMap || onlyFavoritesOnMap || onlyCompareOnMap) &&
+        complexes.length > 0
+      ) {
         if (complexes.length === 1) {
           map.flyTo([complexes[0].lat, complexes[0].lng], 14, { duration: 0.55 });
         } else {
@@ -209,7 +214,7 @@ export default function MapView({
           );
           map.fitBounds(bounds, { padding: [52, 52], maxZoom: 14, animate: true });
         }
-      } else if (!activeRegionFilter && !onlyBest20OnMap && !onlyFavoritesOnMap) {
+      } else if (!activeRegionFilter && !onlyBest20OnMap && !onlyFavoritesOnMap && !onlyCompareOnMap) {
         map.flyTo([mid.lat, mid.lng], 11, { duration: 0.5 });
       }
     }
@@ -222,14 +227,17 @@ export default function MapView({
     activeRegionFilter,
     onlyBest20OnMap,
     onlyFavoritesOnMap,
+    onlyCompareOnMap,
     focusComplexId,
     workplaces,
     onSelect,
   ]);
 
-  const activeModeLabel = onlyFavoritesOnMap
-    ? "★ 즐겨찾기"
-    : activeRegionFilter || (onlyBest20OnMap ? "BEST 20" : "");
+  const activeModeLabel = onlyCompareOnMap
+    ? "비교함"
+    : onlyFavoritesOnMap
+      ? "★ 즐겨찾기"
+      : activeRegionFilter || (onlyBest20OnMap ? "BEST 20" : "");
 
   return (
     <div className="relative w-full h-[480px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
@@ -263,7 +271,7 @@ export default function MapView({
           {onlyBest20OnMap ? "BEST 20 표시 중" : "BEST 20만 보기"}
         </button>
 
-        {(activeRegionFilter || onlyBest20OnMap || onlyFavoritesOnMap) && (
+        {(activeRegionFilter || onlyBest20OnMap || onlyFavoritesOnMap || onlyCompareOnMap) && (
           <div className="bg-slate-900/90 text-white backdrop-blur px-3 py-1.5 rounded-xl shadow text-[11px] flex items-center gap-2">
             <span className="font-semibold truncate max-w-[200px]">
               {activeModeLabel} ({complexes.length}단지)

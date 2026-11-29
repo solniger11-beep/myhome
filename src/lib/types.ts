@@ -84,11 +84,30 @@ export interface FavoriteMeta {
   updatedAt: string;
 }
 
+export interface VisitChecklist {
+  flatTerrain: boolean;
+  parkingOk: boolean;
+  sunlightQuiet: boolean;
+  daycareReady: boolean;
+  transitWalkOk: boolean;
+}
+
+export interface VisitReview {
+  complexId: string;
+  checklist: VisitChecklist;
+  husbandRating: number; // 0..5
+  wifeRating: number; // 0..5
+  visitDate?: string;
+  updatedAt: string;
+}
+
 export interface UserOverridesStore {
   listings: Record<string, ListingOverride>;
   commutes: Record<string, CommuteOverride>;
   favorites: string[];
   favoriteMeta?: Record<string, FavoriteMeta>;
+  visitReviews?: Record<string, VisitReview>;
+  compareIds?: string[];
   customComplexes?: SeedComplex[];
   updatedAt: string;
 }

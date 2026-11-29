@@ -27,6 +27,8 @@ export function emptyOverrides(): UserOverridesStore {
     commutes: {},
     favorites: [],
     favoriteMeta: {},
+    visitReviews: {},
+    compareIds: [],
     customComplexes: [],
     updatedAt: new Date().toISOString(),
   };
@@ -47,6 +49,8 @@ export function loadLocalOverrides(): UserOverridesStore {
       commutes: parsed.commutes || {},
       favorites: parsed.favorites || [],
       favoriteMeta: parsed.favoriteMeta || {},
+      visitReviews: parsed.visitReviews || {},
+      compareIds: parsed.compareIds || [],
       customComplexes: parsed.customComplexes || [],
       updatedAt: parsed.updatedAt || new Date().toISOString(),
     };

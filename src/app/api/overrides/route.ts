@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { loadLocalOverrides, saveLocalOverrides } from "@/lib/storage";
-import { FavoriteMeta, ListingOverride, SeedComplex, UserOverridesStore } from "@/lib/types";
+import {
+  FavoriteMeta,
+  ListingOverride,
+  SeedComplex,
+  UserOverridesStore,
+  VisitReview,
+} from "@/lib/types";
 
 export async function GET() {
   return NextResponse.json(loadLocalOverrides());
@@ -15,11 +21,14 @@ export async function POST(req: NextRequest) {
         | "toggleFavorite"
         | "upsertFavoriteMeta"
         | "removeFavorites"
+        | "upsertVisitReview"
+        | "setCompareIds"
         | "addComplex"
         | "deleteComplex"
         | "replaceAll";
       listing?: ListingOverride;
       favoriteMeta?: FavoriteMeta;
+      visitReview?: VisitReview;
       complex?: SeedComplex;
       complexId?: string;
       complexIds?: string[];
@@ -29,6 +38,8 @@ export async function POST(req: NextRequest) {
     const current = loadLocalOverrides();
     current.customComplexes = current.customComplexes || [];
     current.favoriteMeta = current.favoriteMeta || {};
+    current.visitReviews = current.visitReviews || {};
+    current.compareIds = current.compareIds || [];
 
     if (body.action === "upsertListing" && body.listing) {
       current.listings[body.listing.complexId] = {
@@ -69,6 +80,13 @@ export async function POST(req: NextRequest) {
       const rmSet = new Set(body.complexIds);
       current.favorites = current.favorites.filter((id) => !rmSet.has(id));
       for (const id of rmSet) delete current.favoriteMeta[id];
+    } else if (body.action === "upsertVisitReview" && body.visitReview) {
+      current.visitReviews[body.visitReview.complexId] = {
+        ...body.visitReview,
+        updatedAt: new Date().toISOString(),
+      };
+    } else if (body.action === "setCompareIds" && Array.isArray(body.complexIds)) {
+      current.compareIds = Array.from(new Set(body.complexIds)).slice(0, 5);
     } else if (body.action === "addComplex" && body.complex) {
       current.customComplexes = [
         ...current.customComplexes.filter((x) => x.id !== body.complex!.id),
@@ -81,6 +99,8 @@ export async function POST(req: NextRequest) {
       delete current.listings[body.complexId];
       current.favorites = current.favorites.filter((id) => id !== body.complexId);
       delete current.favoriteMeta[body.complexId];
+      delete current.visitReviews[body.complexId];
+      current.compareIds = current.compareIds.filter((id) => id !== body.complexId);
     } else if (body.action === "replaceAll" && body.store) {
       const result = saveLocalOverrides(body.store);
       return NextResponse.json({ ok: true, ...result, store: body.store });

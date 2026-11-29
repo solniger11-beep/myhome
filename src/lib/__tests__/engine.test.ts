@@ -5,6 +5,12 @@ import { simulateDaycareTimeline } from "../engine/commuteSimulator";
 import { evaluateAllComplexes } from "../engine/scoring";
 import { DEFAULT_CRITERIA, SeedComplex } from "../types";
 import { emptyOverrides, loadSeedData } from "../storage";
+import {
+  decodeSharePayload,
+  encodeSharePayload,
+  getVisitReviewSummary,
+  mergeSharedIntoStore,
+} from "../shareSync";
 
 describe("listingPasteParser", () => {
   it("parses multi-line Naver/KB listing text and ignores Jeonse/Wolse", () => {
@@ -165,5 +171,60 @@ describe("commuteSimulator & full seed scoring", () => {
       expect(apt.husbandCommuteMin).toBeLessThanOrEqual(60);
       expect(apt.wifeCommuteMin).toBeLessThanOrEqual(70);
     }
+  });
+});
+
+describe("couple URL shareSync & visit review summary", () => {
+  it("encodes and decodes Korean memos, visit checklists, couple ratings, and 5-complex compare list cleanly", () => {
+    const store = emptyOverrides();
+    store.favorites = ["APT-012", "APT-192"];
+    store.favoriteMeta = {
+      "APT-012": {
+        complexId: "APT-012",
+        status: "1순위후보",
+        memo: "남향 12층 올수리 확인, 어린이집 도보 2분",
+        addedAt: "2026-11-29T00:00:00Z",
+        updatedAt: "2026-11-29T00:00:00Z",
+      },
+    };
+    store.visitReviews = {
+      "APT-012": {
+        complexId: "APT-012",
+        checklist: {
+          flatTerrain: true,
+          parkingOk: true,
+          sunlightQuiet: true,
+          daycareReady: true,
+          transitWalkOk: false,
+        },
+        husbandRating: 5,
+        wifeRating: 4,
+        visitDate: "2026-11-29",
+        updatedAt: "2026-11-29T00:00:00Z",
+      },
+    };
+    store.compareIds = ["APT-012", "APT-192", "APT-010", "APT-022", "APT-209", "APT-999"];
+
+    const token = encodeSharePayload(store);
+    const decoded = decodeSharePayload(token);
+    expect(decoded).not.toBeNull();
+    expect(decoded!.favorites).toEqual(["APT-012", "APT-192"]);
+    expect(decoded!.favoriteMeta["APT-012"].status).toBe("1순위후보");
+    expect(decoded!.favoriteMeta["APT-012"].memo).toBe("남향 12층 올수리 확인, 어린이집 도보 2분");
+    expect(decoded!.compareIds).toHaveLength(5);
+
+    const summary = getVisitReviewSummary(decoded!.visitReviews["APT-012"]);
+    expect(summary.checkedCount).toBe(4);
+    expect(summary.avgRating).toBe(4.5);
+
+    const merged = mergeSharedIntoStore(
+      { ...emptyOverrides(), favorites: ["APT-001"], compareIds: ["APT-001"] },
+      decoded!,
+      "merge"
+    );
+    expect(merged.favorites).toContain("APT-001");
+    expect(merged.favorites).toContain("APT-012");
+    expect(merged.compareIds).toHaveLength(5);
+    expect(decodeSharePayload("invalid!!!")).toBeNull();
   });
 });

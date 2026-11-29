@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { EvaluatedComplex, ListingOverride, WorkplacePoint } from "@/lib/types";
+import { EvaluatedComplex, ListingOverride, VisitReview, WorkplacePoint } from "@/lib/types";
 import { buildPortalLinks } from "@/lib/apis/deeplinks";
 import { parseListingPasteText, ParsedListingSummary } from "@/lib/parsers/listingPasteParser";
+import VisitReviewCard from "./VisitReviewCard";
 import {
   X,
   ExternalLink,
@@ -15,25 +16,34 @@ import {
   AlertCircle,
   Navigation,
   RotateCcw,
+  Scale,
 } from "lucide-react";
 
 interface Props {
   complex: EvaluatedComplex | null;
   workplaces: { husband: WorkplacePoint; wife: WorkplacePoint };
+  isCompared?: boolean;
+  visitReview?: VisitReview;
   onClose: () => void;
   onSaveListing: (override: ListingOverride) => Promise<void>;
   onResetListing: (complexId: string) => Promise<void>;
   onToggleFavorite: (complexId: string) => Promise<void>;
+  onToggleCompare?: (complexId: string) => Promise<void>;
+  onSaveVisitReview?: (review: VisitReview) => Promise<void>;
   onFocusOnMap?: (complex: EvaluatedComplex) => void;
 }
 
 export default function DetailDrawer({
   complex,
   workplaces,
+  isCompared = false,
+  visitReview,
   onClose,
   onSaveListing,
   onResetListing,
   onToggleFavorite,
+  onToggleCompare,
+  onSaveVisitReview,
   onFocusOnMap,
 }: Props) {
   const [pasteText, setPasteText] = useState("");
@@ -131,6 +141,21 @@ export default function DetailDrawer({
             </p>
           </div>
           <div className="flex items-center gap-1.5">
+            {onToggleCompare && (
+              <button
+                type="button"
+                onClick={() => onToggleCompare(complex.id)}
+                className={`px-2.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
+                  isCompared
+                    ? "bg-indigo-600 border-indigo-700 text-white"
+                    : "border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700"
+                }`}
+                title="최대 5개 단지 비교함에 추가/해제"
+              >
+                <Scale className="w-3.5 h-3.5" />
+                {isCompared ? "비교중" : "비교"}
+              </button>
+            )}
             {onFocusOnMap && (
               <button
                 type="button"
@@ -359,6 +384,15 @@ export default function DetailDrawer({
 
           {toast && <p className="text-xs font-medium text-emerald-700">{toast}</p>}
         </div>
+
+        {/* 현장 임장 체크리스트 & 부부 별점 */}
+        {onSaveVisitReview && (
+          <VisitReviewCard
+            complexId={complex.id}
+            review={visitReview}
+            onSave={onSaveVisitReview}
+          />
+        )}
 
         {/* 등하원 & 출퇴근 경로 */}
         <div className="p-4 rounded-2xl border border-slate-200 space-y-3">
