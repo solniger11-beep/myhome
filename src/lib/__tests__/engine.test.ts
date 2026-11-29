@@ -283,6 +283,11 @@ describe("couple URL shareSync & visit review summary", () => {
     expect(byId.get("APT-197")?.listingPriceEok).toBe(14.2);
     // 성복역 KCC스위첸 corrected down to 9.8억
     expect(byId.get("APT-027")?.listingPriceEok).toBe(9.8);
+    // 광교더포레스트(APT-012) & 포레나광교상현(APT-011) exact ID match check
+    expect(byId.get("APT-012")?.name).toContain("광교더포레스트");
+    expect(byId.get("APT-012")?.listingPriceEok).toBe(10.5);
+    expect(byId.get("APT-011")?.name).toContain("포레나광교상현");
+    expect(byId.get("APT-011")?.listingPriceEok).toBe(12.0);
     // 엘리프 성남신촌 marked non-immediate move-in due to 5yr residency obligation
     expect(byId.get("APT-223")?.isImmediateMoveIn).toBe(false);
   });
