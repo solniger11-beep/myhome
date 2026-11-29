@@ -84,6 +84,8 @@ export interface FavoriteMeta {
   updatedAt: string;
 }
 
+export type InspectionStatus = "uncheck" | "good" | "warn" | "bad";
+
 export interface VisitChecklist {
   flatTerrain: boolean;
   parkingOk: boolean;
@@ -95,6 +97,10 @@ export interface VisitChecklist {
 export interface VisitReview {
   complexId: string;
   checklist: VisitChecklist;
+  detailedChecks?: Record<string, InspectionStatus>;
+  itemNotes?: Record<string, string>;
+  fieldPriceEok?: number | null;
+  visitMemo?: string;
   husbandRating: number; // 0..5
   wifeRating: number; // 0..5
   visitDate?: string;

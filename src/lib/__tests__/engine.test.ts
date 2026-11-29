@@ -11,6 +11,11 @@ import {
   getVisitReviewSummary,
   mergeSharedIntoStore,
 } from "../shareSync";
+import {
+  computeDetailedInspectionStats,
+  INSPECTION_ITEMS,
+  syncLegacyChecklistFromDetailed,
+} from "../inspectionChecklist";
 
 describe("listingPasteParser", () => {
   it("parses multi-line Naver/KB listing text and ignores Jeonse/Wolse", () => {
@@ -226,5 +231,59 @@ describe("couple URL shareSync & visit review summary", () => {
     expect(merged.favorites).toContain("APT-012");
     expect(merged.compareIds).toHaveLength(5);
     expect(decodeSharePayload("invalid!!!")).toBeNull();
+  });
+
+  it("computes 24-item field inspection score and syncs legacy 5-item checklist flags", () => {
+    expect(INSPECTION_ITEMS).toHaveLength(24);
+    const detailed = {
+      commute_walk: "good" as const,
+      commute_rush: "good" as const,
+      child_daycare: "good" as const,
+      cx_parking: "bad" as const,
+      int_sun: "warn" as const,
+    };
+    const synced = syncLegacyChecklistFromDetailed(
+      {
+        flatTerrain: false,
+        parkingOk: false,
+        sunlightQuiet: false,
+        daycareReady: false,
+        transitWalkOk: false,
+      },
+      detailed
+    );
+    expect(synced.transitWalkOk).toBe(true);
+    expect(synced.daycareReady).toBe(true);
+    expect(synced.parkingOk).toBe(false);
+
+    const stats = computeDetailedInspectionStats({
+      complexId: "APT-021",
+      checklist: synced,
+      detailedChecks: detailed,
+      husbandRating: 5,
+      wifeRating: 4,
+      updatedAt: "2026-11-29T00:00:00Z",
+    });
+    expect(stats.checkedItems).toBe(5);
+    expect(stats.goodCount).toBe(3);
+    expect(stats.warnCount).toBe(1);
+    expect(stats.badCount).toBe(1);
+    // (3*100 + 1*55 + 1*10) / 5 = 365 / 5 = 73
+    expect(stats.score).toBe(73);
+    expect(stats.isStarted).toBe(true);
+  });
+
+  it("reflects 2026-11-29 audited asking prices accurately in seed-complexes.json", () => {
+    const seed = loadSeedData();
+    const byId = new Map(seed.complexes.map((c) => [c.id, c]));
+    // 자양우성 1차 corrected to 79.4m2 / 17.8억 (excluded >= 14억)
+    expect(byId.get("APT-200")?.exclusiveAreaM2).toBe(79.4);
+    expect(byId.get("APT-200")?.listingPriceEok).toBe(17.8);
+    // 판교 퍼스트힐 푸르지오 corrected to asking price 14.2억 (excluded >= 14억)
+    expect(byId.get("APT-197")?.listingPriceEok).toBe(14.2);
+    // 성복역 KCC스위첸 corrected down to 9.8억
+    expect(byId.get("APT-027")?.listingPriceEok).toBe(9.8);
+    // 엘리프 성남신촌 marked non-immediate move-in due to 5yr residency obligation
+    expect(byId.get("APT-223")?.isImmediateMoveIn).toBe(false);
   });
 });

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { NEW_7REGION_COMPLEXES } from "./new-7region-complexes.mjs";
 import { EXPANDED_REGION_COMPLEXES } from "./new-expanded-regions.mjs";
+import { NOV29_AUDIT_PATCHES } from "./nov29-audit-patches.mjs";
 
 const SWARM_DIR =
   "C:\\Users\\eupho\\.gemini\\antigravity\\brain\\42dc6027-d489-4f36-b17a-c73732550e44\\scratch\\swarm_work";
@@ -682,6 +683,16 @@ for (const ec of EXPANDED_REGION_COMPLEXES) {
   }
 }
 
+// 2026-11-29 최종 백데이터 매물가·평형·매매가능여부 전수검증 패치 적용 (33개 단지)
+let patchedNov29Count = 0;
+for (let i = 0; i < seeded.length; i++) {
+  const patch = NOV29_AUDIT_PATCHES[seeded[i].id];
+  if (patch) {
+    seeded[i] = { ...seeded[i], ...patch };
+    patchedNov29Count++;
+  }
+}
+
 // 최종 정합성 자가 검증 (중복 ID/단지명·좌표·가격 오류 시 즉시 실패)
 const seenIdCheck = new Set();
 const seenNameCheck = new Set();
@@ -712,8 +723,8 @@ fs.writeFileSync(
   OUT_FILE,
   JSON.stringify(
     {
-      generatedAt: "2026-11-28",
-      sourceSummary: `기존 173단지 + 7대지역 ${addedNewCount}단지 + 누락전권역(광교웰빙·대장·광진·흥덕·신봉·위례·의왕·평촌·신촌금토 등) ${addedExpandedCount}단지 = 총 ${seeded.length}단지 · ${uniqueBuckets.size}개 권역 (2026-11-28 실매물·중복·오류 전수검증)`,
+      generatedAt: "2026-11-29",
+      sourceSummary: `총 ${seeded.length}단지 · ${uniqueBuckets.size}개 권역 통합 (2026-11-29 실매물가·평형·전매제한 ${patchedNov29Count}건 전수검증 보정 완료)`,
       defaultWorkplaces: {
         husband: {
           label: "광교 SK VIEW 레이크타워 (남편 직장)",
@@ -737,9 +748,9 @@ fs.writeFileSync(
 );
 
 const withListing = seeded.filter((c) => c.hasActiveListing).length;
-const updatedToday = seeded.filter((c) => c.verifiedDate === "2026-11-28").length;
+const updatedNov29 = seeded.filter((c) => c.verifiedDate === "2026-11-29").length;
 console.log(
   `Seeded ${seeded.length} complexes across ${uniqueBuckets.size} buckets (activeListing=${withListing}, fallbackTrade=${
     seeded.length - withListing
-  }, nov28Verified=${updatedToday}) -> ${OUT_FILE}`
+  }, nov29Patched=${updatedNov29}) -> ${OUT_FILE}`
 );

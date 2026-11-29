@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { loadLocalOverrides, loadSeedData } from "@/lib/storage";
 import { evaluateAllComplexes } from "@/lib/engine/scoring";
+import {
+  computeDetailedInspectionStats,
+  INSPECTION_CATEGORIES,
+  INSPECTION_ITEMS,
+} from "@/lib/inspectionChecklist";
+import { getVisitReviewSummary } from "@/lib/shareSync";
 import { DEFAULT_CRITERIA, FilterCriteria, UserOverridesStore, WorkplacePoint } from "@/lib/types";
 
 function styleHeaderRow(row: ExcelJS.Row) {
@@ -403,6 +409,130 @@ export async function POST(req: NextRequest) {
       { width: 16 },
       { width: 12 },
       { width: 55 },
+    ];
+
+    // ---------------- SHEET 5: 임장 체크리스트 (방문 기록 + 24항목 현장점검표) ----------------
+    const ws5 = wb.addWorksheet("5_임장_체크리스트", {
+      views: [{ state: "frozen", ySplit: 4 }],
+    });
+    ws5.mergeCells("A1:H1");
+    ws5.getCell("A1").value = "현장 임장 체크리스트 — 방문 단지 평가 요약 및 24개 필수 점검표";
+    ws5.getCell("A1").font = { name: "맑은 고딕", size: 13, bold: true, color: { argb: "FFFFFFFF" } };
+    ws5.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F294A" } };
+    ws5.getCell("A1").alignment = { vertical: "middle", indent: 1 };
+    ws5.getRow(1).height = 30;
+
+    ws5.mergeCells("A2:H2");
+    ws5.getCell("A2").value =
+      "맞벌이(남편 광교 등하원 · 아내 순천향대병원 3교대 · 3~4인 가족) 맞춤 현장 임장 점검표 | 웹앱 [임장 체크리스트] 탭에서 단지별 체크 후 재다운로드 시 자동 반영";
+    ws5.getCell("A2").font = { name: "맑은 고딕", size: 9.5, color: { argb: "FF1E3A5F" } };
+    ws5.getCell("A2").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEFF6FF" } };
+    ws5.getCell("A2").alignment = { vertical: "middle", indent: 1 };
+    ws5.getRow(2).height = 24;
+
+    const visitReviews = overrides.visitReviews || {};
+    const complexMap = new Map(all.map((c) => [c.id, c]));
+    const visitedEntries = Object.entries(visitReviews)
+      .map(([id, rev]) => ({
+        complex: complexMap.get(id),
+        review: rev,
+        stats: computeDetailedInspectionStats(rev),
+        legacy: getVisitReviewSummary(rev),
+      }))
+      .filter((x) => x.complex && x.stats.isStarted);
+
+    let cursorRow = 4;
+    if (visitedEntries.length > 0) {
+      const vHdr = ws5.getRow(cursorRow);
+      vHdr.values = [
+        "단지명",
+        "지역",
+        "임장일",
+        "현장실매물가(억)",
+        "점검항목",
+        "임장점수",
+        "부부별점(남/아)",
+        "현장 종합 소감",
+      ];
+      styleHeaderRow(vHdr);
+      cursorRow++;
+
+      for (const entry of visitedEntries) {
+        const c = entry.complex!;
+        const r = entry.review;
+        const row = ws5.getRow(cursorRow);
+        row.values = [
+          c.name,
+          c.regionBucket,
+          r.visitDate || "-",
+          r.fieldPriceEok ?? c.resolvedPrice.representativeEok,
+          `${entry.stats.checkedItems}/${entry.stats.totalItems} (양호${entry.stats.goodCount}/주의${entry.stats.warnCount}/아쉬움${entry.stats.badCount})`,
+          entry.stats.score ?? "-",
+          `남 ${r.husbandRating || "-"} / 아 ${r.wifeRating || "-"} (평균 ${entry.legacy.avgRating ?? "-"})`,
+          r.visitMemo || "-",
+        ];
+        row.height = 28;
+        row.eachCell((cell, col) => {
+          styleDataCell(cell, col >= 3 && col <= 7 ? "center" : "left");
+          if (col === 4 && typeof cell.value === "number") cell.numFmt = "0.00";
+        });
+        cursorRow++;
+      }
+      cursorRow += 2;
+    }
+
+    // Printable 24-item field inspection template (with first visited complex status if any)
+    const tplTitleRow = ws5.getRow(cursorRow);
+    ws5.mergeCells(`A${cursorRow}:H${cursorRow}`);
+    tplTitleRow.getCell(1).value = "현장 임장 필수 24개 체크리스트 (출력·모바일 지참용)";
+    tplTitleRow.getCell(1).font = { name: "맑은 고딕", size: 11, bold: true, color: { argb: "FF0F294A" } };
+    tplTitleRow.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+    tplTitleRow.height = 26;
+    cursorRow++;
+
+    const tplHdr = ws5.getRow(cursorRow);
+    tplHdr.values = [
+      "번호",
+      "카테고리",
+      "핵심 점검 항목",
+      "현장 확인 포인트 (체크 팁)",
+      "양호(✓)",
+      "주의(△)",
+      "아쉬움(✕)",
+      "현장 메모",
+    ];
+    styleHeaderRow(tplHdr);
+    cursorRow++;
+
+    const catMap = new Map(INSPECTION_CATEGORIES.map((c) => [c.id, c.title]));
+    INSPECTION_ITEMS.forEach((item, idx) => {
+      const row = ws5.getRow(cursorRow);
+      row.values = [
+        idx + 1,
+        catMap.get(item.categoryId) || item.categoryId,
+        item.label,
+        item.tip,
+        "□",
+        "□",
+        "□",
+        "",
+      ];
+      row.height = 28;
+      row.eachCell((cell, col) => {
+        styleDataCell(cell, col === 1 || (col >= 5 && col <= 7) ? "center" : "left");
+      });
+      cursorRow++;
+    });
+
+    ws5.columns = [
+      { width: 22 },
+      { width: 24 },
+      { width: 32 },
+      { width: 46 },
+      { width: 10 },
+      { width: 10 },
+      { width: 11 },
+      { width: 32 },
     ];
 
     const buffer = await wb.xlsx.writeBuffer();

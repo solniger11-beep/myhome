@@ -26,6 +26,8 @@ import ApiSettingsPanel from "./ApiSettingsPanel";
 import AddComplexModal from "./AddComplexModal";
 import FavoritesPanel from "./FavoritesPanel";
 import ComparePanel from "./ComparePanel";
+import InspectionChecklistPanel from "./InspectionChecklistPanel";
+import { computeDetailedInspectionStats } from "@/lib/inspectionChecklist";
 import {
   Building2,
   Download,
@@ -42,6 +44,7 @@ import {
   Scale,
   Share2,
   Check,
+  ClipboardCheck,
 } from "lucide-react";
 
 const MapView = dynamic(() => import("./MapView"), {
@@ -53,7 +56,15 @@ const MapView = dynamic(() => import("./MapView"), {
   ),
 });
 
-type TabKey = "explore" | "favorites" | "compare" | "best5" | "best20" | "all" | "settings";
+type TabKey =
+  | "explore"
+  | "inspection"
+  | "favorites"
+  | "compare"
+  | "best5"
+  | "best20"
+  | "all"
+  | "settings";
 
 const LS_KEY = "homefinder_live_overrides_v1";
 
@@ -113,6 +124,7 @@ export default function HomeFinderApp() {
   const [criteria, setCriteria] = useState<FilterCriteria>(DEFAULT_CRITERIA);
   const [tab, setTab] = useState<TabKey>("explore");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [inspectionComplexId, setInspectionComplexId] = useState<string | null>(null);
   const [focusComplexId, setFocusComplexId] = useState<string | null>(null);
   const [onlyBest20OnMap, setOnlyBest20OnMap] = useState(false);
   const [onlyFavoritesOnMap, setOnlyFavoritesOnMap] = useState(false);
@@ -377,6 +389,34 @@ export default function HomeFinderApp() {
   );
   const favoriteIds = useMemo(() => new Set(overrides.favorites || []), [overrides.favorites]);
   const compareIdsSet = useMemo(() => new Set(overrides.compareIds || []), [overrides.compareIds]);
+  const visitedComplexCount = useMemo(
+    () =>
+      Object.values(overrides.visitReviews || {}).filter(
+        (rev) => computeDetailedInspectionStats(rev).isStarted
+      ).length,
+    [overrides.visitReviews]
+  );
+
+  const handleOpenFullChecklist = (complexId: string) => {
+    setSelectedId(null);
+    setInspectionComplexId(complexId);
+    setTab("inspection");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleMarkFavoriteVisited = async (complexId: string) => {
+    const existing = overrides.favoriteMeta?.[complexId];
+    const now = new Date().toISOString();
+    await handleUpdateFavoriteMeta({
+      complexId,
+      status: "임장완료",
+      memo: existing?.memo || "",
+      addedAt: existing?.addedAt || now,
+      updatedAt: now,
+    });
+  };
   const favoriteComplexes = useMemo(
     () => allUnfilteredByRegion.filter((x) => favoriteIds.has(x.id)),
     [allUnfilteredByRegion, favoriteIds]
@@ -543,7 +583,7 @@ export default function HomeFinderApp() {
               <div className="flex items-center gap-2">
                 <h1 className="font-extrabold text-base tracking-tight">HomeFinder Live</h1>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
-                  100% 무료 · 2026-11-28 수도권 전권역 보강
+                  100% 무료 · 2026-11-29 매물가 전수검증
                 </span>
               </div>
               <p className="text-[11px] text-slate-300">{sourceSummary}</p>
@@ -699,6 +739,11 @@ export default function HomeFinderApp() {
           <div className="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
             {[
               { key: "explore", label: "지도 · 실시간 탐색", icon: MapPin },
+              {
+                key: "inspection",
+                label: `임장 체크리스트 (${visitedComplexCount})`,
+                icon: ClipboardCheck,
+              },
               { key: "favorites", label: `★ 즐겨찾기 정리 (${favoriteComplexes.length})`, icon: Star },
               { key: "compare", label: `5개 비교함 (${comparedComplexes.length}/5)`, icon: Scale },
               { key: "best5", label: `BEST 5 지역 (${overallBest5Regions.length})`, icon: Trophy },
@@ -970,6 +1015,26 @@ export default function HomeFinderApp() {
                 )}
               </div>
             </div>
+          )}
+
+          {/* TAB: INSPECTION CHECKLIST */}
+          {tab === "inspection" && (
+            <InspectionChecklistPanel
+              allComplexes={allUnfilteredByRegion}
+              passedComplexes={unfilteredEval.passed}
+              best20Complexes={unfilteredEval.best20}
+              favoriteIds={favoriteIds}
+              favoriteMeta={overrides.favoriteMeta || {}}
+              visitReviews={overrides.visitReviews || {}}
+              compareIds={compareIdsSet}
+              workplaces={workplaces}
+              initialComplexId={inspectionComplexId}
+              onSaveVisitReview={handleSaveVisitReview}
+              onMarkFavoriteVisited={handleMarkFavoriteVisited}
+              onToggleCompare={handleToggleCompare}
+              onOpenDetail={(c) => setSelectedId(c.id)}
+              onShowOnMap={handleShowComplexOnMap}
+            />
           )}
 
           {/* TAB: FAVORITES ORGANIZER */}
@@ -1254,6 +1319,7 @@ export default function HomeFinderApp() {
           onToggleFavorite={handleToggleFavorite}
           onToggleCompare={handleToggleCompare}
           onSaveVisitReview={handleSaveVisitReview}
+          onOpenFullChecklist={handleOpenFullChecklist}
           onFocusOnMap={handleShowComplexOnMap}
         />
       )}

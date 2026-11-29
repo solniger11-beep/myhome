@@ -30,6 +30,7 @@ interface Props {
   onToggleFavorite: (complexId: string) => Promise<void>;
   onToggleCompare?: (complexId: string) => Promise<void>;
   onSaveVisitReview?: (review: VisitReview) => Promise<void>;
+  onOpenFullChecklist?: (complexId: string) => void;
   onFocusOnMap?: (complex: EvaluatedComplex) => void;
 }
 
@@ -44,6 +45,7 @@ export default function DetailDrawer({
   onToggleFavorite,
   onToggleCompare,
   onSaveVisitReview,
+  onOpenFullChecklist,
   onFocusOnMap,
 }: Props) {
   const [pasteText, setPasteText] = useState("");
@@ -391,6 +393,7 @@ export default function DetailDrawer({
             complexId={complex.id}
             review={visitReview}
             onSave={onSaveVisitReview}
+            onOpenFullChecklist={onOpenFullChecklist}
           />
         )}
 

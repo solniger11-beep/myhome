@@ -3,7 +3,8 @@
 import React from "react";
 import { VisitChecklist, VisitReview } from "@/lib/types";
 import { EMPTY_CHECKLIST, getVisitReviewSummary } from "@/lib/shareSync";
-import { ClipboardCheck, Star, Calendar } from "lucide-react";
+import { computeDetailedInspectionStats } from "@/lib/inspectionChecklist";
+import { ClipboardCheck, Star, Calendar, ArrowUpRight } from "lucide-react";
 
 const CHECKLIST_ITEMS: { key: keyof VisitChecklist; label: string; hint: string }[] = [
   { key: "flatTerrain", label: "평지/경사 양호", hint: "유모차·등하원 도보 무리 없음" },
@@ -18,6 +19,7 @@ interface Props {
   review?: VisitReview;
   compact?: boolean;
   onSave: (review: VisitReview) => Promise<void>;
+  onOpenFullChecklist?: (complexId: string) => void;
 }
 
 export default function VisitReviewCard({
@@ -25,6 +27,7 @@ export default function VisitReviewCard({
   review,
   compact = false,
   onSave,
+  onOpenFullChecklist,
 }: Props) {
   const current: VisitReview = review || {
     complexId,
@@ -36,6 +39,7 @@ export default function VisitReviewCard({
   };
 
   const { checkedCount, avgRating } = getVisitReviewSummary(current);
+  const detailedStats = computeDetailedInspectionStats(current);
 
   const saveNext = async (patch: Partial<VisitReview>) => {
     await onSave({
@@ -141,13 +145,30 @@ export default function VisitReviewCard({
         })}
       </div>
 
-      {/* Couple Star Ratings */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 border-t border-indigo-100">
-        {renderStars("남편", current.husbandRating, "text-blue-500", (n) =>
-          saveNext({ husbandRating: n })
-        )}
-        {renderStars("아내", current.wifeRating, "text-rose-500", (n) =>
-          saveNext({ wifeRating: n })
+      {/* Couple Star Ratings & Full 24-Item Checklist Link */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1.5 border-t border-indigo-100">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+          {renderStars("남편", current.husbandRating, "text-blue-500", (n) =>
+            saveNext({ husbandRating: n })
+          )}
+          {renderStars("아내", current.wifeRating, "text-rose-500", (n) =>
+            saveNext({ wifeRating: n })
+          )}
+        </div>
+        {onOpenFullChecklist && (
+          <button
+            type="button"
+            onClick={() => onOpenFullChecklist(complexId)}
+            className="px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shadow-xs"
+          >
+            <span>
+              24항목 임장표{" "}
+              {detailedStats.checkedItems > 0
+                ? `(${detailedStats.checkedItems}/24 · ${detailedStats.score}점)`
+                : "열기"}
+            </span>
+            <ArrowUpRight className="w-3 h-3" />
+          </button>
         )}
       </div>
     </div>
