@@ -273,8 +273,9 @@ describe("couple URL shareSync & visit review summary", () => {
     expect(stats.isStarted).toBe(true);
   });
 
-  it("reflects 2026-11-29 audited asking prices accurately in seed-complexes.json", () => {
+  it("reflects 2026-12-12 latest audited asking prices accurately in seed-complexes.json", () => {
     const seed = loadSeedData();
+    expect(seed.generatedAt).toBe("2026-12-12");
     const byId = new Map(seed.complexes.map((c) => [c.id, c]));
     // 자양우성 1차 corrected to 79.4m2 / 17.8억 (excluded >= 14억)
     expect(byId.get("APT-200")?.exclusiveAreaM2).toBe(79.4);
@@ -283,11 +284,17 @@ describe("couple URL shareSync & visit review summary", () => {
     expect(byId.get("APT-197")?.listingPriceEok).toBe(14.2);
     // 성복역 KCC스위첸 corrected down to 9.8억
     expect(byId.get("APT-027")?.listingPriceEok).toBe(9.8);
-    // 광교더포레스트(APT-012) & 포레나광교상현(APT-011) exact ID match check
+    // 2026-12-12 updates
     expect(byId.get("APT-012")?.name).toContain("광교더포레스트");
     expect(byId.get("APT-012")?.listingPriceEok).toBe(10.5);
     expect(byId.get("APT-011")?.name).toContain("포레나광교상현");
-    expect(byId.get("APT-011")?.listingPriceEok).toBe(12.0);
+    expect(byId.get("APT-011")?.listingPriceEok).toBe(12.2);
+    expect(byId.get("APT-192")?.name).toContain("광교 호반베르디움");
+    expect(byId.get("APT-192")?.exclusiveAreaM2).toBe(59.9);
+    expect(byId.get("APT-192")?.listingPriceEok).toBe(13.0);
+    expect(byId.get("APT-002")?.listingPriceEok).toBe(13.2);
+    expect(byId.get("APT-003")?.listingPriceEok).toBe(13.5);
+    expect(byId.get("APT-177")?.listingPriceEok).toBe(12.4);
     // 엘리프 성남신촌 marked non-immediate move-in due to 5yr residency obligation
     expect(byId.get("APT-223")?.isImmediateMoveIn).toBe(false);
   });

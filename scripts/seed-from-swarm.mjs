@@ -3,6 +3,7 @@ import path from "node:path";
 import { NEW_7REGION_COMPLEXES } from "./new-7region-complexes.mjs";
 import { EXPANDED_REGION_COMPLEXES } from "./new-expanded-regions.mjs";
 import { NOV29_AUDIT_PATCHES } from "./nov29-audit-patches.mjs";
+import { DEC12_PRICE_UPDATES } from "./dec12-price-updates.mjs";
 
 const SWARM_DIR =
   "C:\\Users\\eupho\\.gemini\\antigravity\\brain\\42dc6027-d489-4f36-b17a-c73732550e44\\scratch\\swarm_work";
@@ -683,13 +684,29 @@ for (const ec of EXPANDED_REGION_COMPLEXES) {
   }
 }
 
-// 2026-11-29 최종 백데이터 매물가·평형·매매가능여부 전수검증 패치 적용 (33개 단지)
+// 2026-11-29 최종 백데이터 매물가·평형·매매가능여부 전수검증 패치 적용 (35개 단지)
 let patchedNov29Count = 0;
 for (let i = 0; i < seeded.length; i++) {
   const patch = NOV29_AUDIT_PATCHES[seeded[i].id];
   if (patch) {
     seeded[i] = { ...seeded[i], ...patch };
     patchedNov29Count++;
+  }
+}
+
+// 2026-12-12 정기 매물가·실거래가 업데이트 패치 적용 (expectedName 안전 검증 포함)
+let patchedDec12Count = 0;
+for (let i = 0; i < seeded.length; i++) {
+  const rawPatch = DEC12_PRICE_UPDATES[seeded[i].id];
+  if (rawPatch) {
+    const { expectedName, ...patch } = rawPatch;
+    if (expectedName && !seeded[i].name.includes(expectedName)) {
+      throw new Error(
+        `DEC12 patch ID mismatch for ${seeded[i].id}: expected "${expectedName}", got "${seeded[i].name}"`
+      );
+    }
+    seeded[i] = { ...seeded[i], ...patch };
+    patchedDec12Count++;
   }
 }
 
@@ -723,8 +740,8 @@ fs.writeFileSync(
   OUT_FILE,
   JSON.stringify(
     {
-      generatedAt: "2026-11-29",
-      sourceSummary: `총 ${seeded.length}단지 · ${uniqueBuckets.size}개 권역 통합 (2026-11-29 실매물가·평형·전매제한 ${patchedNov29Count}건 전수검증 보정 완료)`,
+      generatedAt: "2026-12-12",
+      sourceSummary: `총 ${seeded.length}단지 · ${uniqueBuckets.size}개 권역 통합 (2026-12-12 최신 매물가·실거래가 ${patchedDec12Count}개 핵심단지 갱신 완료)`,
       defaultWorkplaces: {
         husband: {
           label: "광교 SK VIEW 레이크타워 (남편 직장)",
@@ -748,9 +765,9 @@ fs.writeFileSync(
 );
 
 const withListing = seeded.filter((c) => c.hasActiveListing).length;
-const updatedNov29 = seeded.filter((c) => c.verifiedDate === "2026-11-29").length;
+const updatedDec12 = seeded.filter((c) => c.verifiedDate === "2026-12-12").length;
 console.log(
   `Seeded ${seeded.length} complexes across ${uniqueBuckets.size} buckets (activeListing=${withListing}, fallbackTrade=${
     seeded.length - withListing
-  }, nov29Patched=${updatedNov29}) -> ${OUT_FILE}`
+  }, nov29Patched=${patchedNov29Count}, dec12Updated=${updatedDec12}) -> ${OUT_FILE}`
 );

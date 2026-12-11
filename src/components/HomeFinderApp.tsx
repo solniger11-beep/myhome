@@ -583,7 +583,7 @@ export default function HomeFinderApp() {
               <div className="flex items-center gap-2">
                 <h1 className="font-extrabold text-base tracking-tight">HomeFinder Live</h1>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
-                  100% 무료 · 2026-11-29 매물가 전수검증
+                  100% 무료 · 2026-12-12 최신 매물가 갱신
                 </span>
               </div>
               <p className="text-[11px] text-slate-300">{sourceSummary}</p>
