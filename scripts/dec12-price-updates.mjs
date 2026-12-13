@@ -315,4 +315,37 @@ export const DEC12_PRICE_UPDATES = {
     listingNote:
       "2026-12-12 갱신: 59㎡ 11월 12.3억 거래, 84㎡ 12월 현재 호가 13.2~14.0억(대표 13.6억)",
   },
+  "APT-160": {
+    expectedName: "관악벽산블루밍 1차",
+    // 봉천동 2,105세대 대단지: 84㎡ 26-11 17층 실거래 13.0억, 저층 11.2억~중고층 13.0억 (대표 12.8억), 강남순환로 광교 60분 보정
+    exclusiveAreaM2: 84.99,
+    areaDisplay: "84.9㎡ (약 33평형)",
+    hasActiveListing: true,
+    listingPriceEok: 12.8,
+    listingMinEok: 11.2,
+    listingMaxEok: 13.2,
+    listingSource: "네이버부동산·KB부동산·리치고",
+    lastTradeEok: 13.0,
+    lastTradeDate: "2026-11",
+    verifiedDate: "2026-12-13",
+    husbandCommuteMin: 60,
+    listingNote:
+      "2026-12-13 서울보강: 2,105세대 대단지 84㎡ 26-11 17층 실거래 13.0억, 저층 11.2억~중고층 13.2억(대표 12.8억, 강남순환로 광교 60분)",
+  },
+  "APT-168": {
+    expectedName: "거여1단지",
+    // 송파구 거여동 1,004세대: 59㎡ 12월 호가 12.8~13.6억 (대표 13.3억), 남편 광교 60분 턱걸이(송파IC·용서고속)
+    hasActiveListing: true,
+    listingPriceEok: 13.3,
+    listingMinEok: 12.8,
+    listingMaxEok: 13.6,
+    listingSource: "네이버부동산·실거래가",
+    lastTradeEok: 13.1,
+    lastTradeDate: "2026-11",
+    verifiedDate: "2026-12-13",
+    husbandCommuteMin: 60,
+    wifeCommuteMin: 48,
+    listingNote:
+      "2026-12-13 서울동쪽보강: 송파구 1,004세대 59㎡ 12월 호가 12.8~13.6억(대표 13.3억), 송파IC·용서고속 광교 60분 경계",
+  },
 };

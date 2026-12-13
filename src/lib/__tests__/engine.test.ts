@@ -121,7 +121,7 @@ describe("commuteSimulator & full seed scoring", () => {
     expect(tl.riskGrade).toBe("최상");
   });
 
-  it("filters 255 seeded complexes with zero duplicate IDs/names and valid canonical regions into BEST 5 regions and BEST 20 apartments strictly under 14억 & >= 58m2", () => {
+  it("filters 263 seeded complexes with zero duplicate IDs/names and valid canonical regions into BEST 5 regions and BEST 20 apartments strictly under 14억 & >= 58m2", () => {
     const seed = loadSeedData();
     const { all, passed, best20, best5Regions } = evaluateAllComplexes(
       seed.complexes,
@@ -129,7 +129,7 @@ describe("commuteSimulator & full seed scoring", () => {
       DEFAULT_CRITERIA,
       seed.defaultWorkplaces
     );
-    expect(all.length).toBe(255);
+    expect(all.length).toBe(263);
 
     // Zero duplicate IDs or normalized complex names
     const idSet = new Set<string>();
@@ -300,6 +300,14 @@ describe("couple URL shareSync & visit review summary", () => {
     expect(byId.get("APT-247")?.name).toContain("광교호반마을 21단지");
     expect(byId.get("APT-254")?.name).toContain("평촌 어바인퍼스트");
     expect(byId.get("APT-254")?.households).toBe(3850);
+    // 2026-12-13 Seoul south & east additions + updates
+    expect(byId.get("APT-256")?.name).toContain("신림푸르지오 1차");
+    expect(byId.get("APT-256")?.listingPriceEok).toBe(11.9);
+    expect(byId.get("APT-260")?.name).toContain("송파파크데일 1단지");
+    expect(byId.get("APT-261")?.name).toContain("천호 e편한세상");
+    expect(byId.get("APT-160")?.exclusiveAreaM2).toBe(84.99);
+    expect(byId.get("APT-160")?.listingPriceEok).toBe(12.8);
+    expect(byId.get("APT-168")?.listingPriceEok).toBe(13.3);
     // 엘리프 성남신촌 marked non-immediate move-in due to 5yr residency obligation
     expect(byId.get("APT-223")?.isImmediateMoveIn).toBe(false);
   });
