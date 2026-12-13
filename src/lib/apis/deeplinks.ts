@@ -67,6 +67,13 @@ export function buildPortalLinks(
       url: `https://www.bdsplanet.com/map/realprice_map.ytp?search=${encFull}`,
       description: "AI 추정가·건물정보",
     },
+    {
+      id: "realtxid",
+      name: "실거래지도(txid)",
+      badge: "좌표 직행",
+      url: `https://real.txid.uk/#15.5/${complex.lat}/${complex.lng}`,
+      description: "해당 단지 좌표 직행 실거래·시세 지도",
+    },
   ];
 
   const naverHusband = `https://map.naver.com/p/directions/-/${encodeURIComponent(

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { EvaluatedComplex, FavoriteMeta, WorkplacePoint } from "@/lib/types";
 import { getMidpoint } from "@/lib/engine/commuteSimulator";
@@ -42,34 +42,91 @@ export default function MapView({
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const markerMapRef = useRef<Map<string, L.Layer>>(new Map());
   const prevViewKeyRef = useRef<string>("");
+  const [mapType, setMapType] = useState<"osm" | "satellite">("osm");
+  const [zoomLevel, setZoomLevel] = useState<number>(11);
+  const isPillZoom = zoomLevel >= 13 || (zoomLevel >= 12 && complexes.length <= 25);
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
+    const container = containerRef.current;
+    if (!container || mapRef.current) return;
     const mid = getMidpoint(workplaces.husband, workplaces.wife);
-    const map = L.map(containerRef.current, {
+    const map = L.map(container, {
       center: [mid.lat, mid.lng],
       zoom: 11,
       scrollWheelZoom: true,
     });
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors",
-      maxZoom: 18,
-    }).addTo(map);
+    const handleZoomEnd = () => {
+      setZoomLevel(map.getZoom());
+    };
+    map.on("zoomend", handleZoomEnd);
+
+    let resizeRafId: number | null = null;
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            if (resizeRafId !== null) {
+              cancelAnimationFrame(resizeRafId);
+            }
+            resizeRafId = requestAnimationFrame(() => {
+              map.invalidateSize({ animate: false });
+              resizeRafId = null;
+            });
+          })
+        : null;
+    if (resizeObserver) {
+      resizeObserver.observe(container);
+    }
 
     mapRef.current = map;
     layerRef.current = L.layerGroup().addTo(map);
 
     return () => {
+      if (resizeRafId !== null) {
+        cancelAnimationFrame(resizeRafId);
+      }
+      resizeObserver?.disconnect();
+      map.off("zoomend", handleZoomEnd);
       map.remove();
       mapRef.current = null;
+      tileLayerRef.current = null;
       layerRef.current = null;
       markerMapRef.current.clear();
     };
   }, [workplaces.husband, workplaces.wife]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current);
+      tileLayerRef.current = null;
+    }
+
+    const nextTileLayer =
+      mapType === "satellite"
+        ? L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            {
+              attribution:
+                "Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics",
+              maxZoom: 18,
+            }
+          )
+        : L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors",
+            maxZoom: 18,
+          });
+
+    nextTileLayer.addTo(map);
+    nextTileLayer.bringToBack();
+    tileLayerRef.current = nextTileLayer;
+  }, [mapType, workplaces.husband, workplaces.wife]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -129,6 +186,7 @@ export default function MapView({
       const isBest20 = best20Ids.has(c.id);
       const isFav = favoriteIds.has(c.id);
       const isSelected = c.id === selectedId || c.id === focusComplexId;
+      const isNewBuild = c.completionYear !== null && c.completionYear >= 2020;
       const favMeta = favoriteMeta[c.id];
 
       let fillColor = "#2563eb"; // 적합(안정)
@@ -142,7 +200,9 @@ export default function MapView({
           isFav && favMeta?.status ? ` <span style="color:#b45309;font-weight:700;">[${favMeta.status}]</span>` : ""
         }<br/>
         ${c.regionBucket}<br/>
-        ${c.resolvedPrice.representativeEok}억 (${c.resolvedPrice.priceType}) · ${c.exclusiveAreaM2}㎡<br/>
+        ${c.resolvedPrice.representativeEok}억 (${c.resolvedPrice.priceType}) · ${c.exclusiveAreaM2}㎡${
+          c.completionYear ? ` · ${c.completionYear}년` : ""
+        }<br/>
         남편 ${c.husbandCommuteMin}분 / 아내 ${c.wifeCommuteMin}분 · 점수 ${c.scores.total}${
           isFav && favMeta?.memo ? `<br/><span style="color:#475569;">메모: ${favMeta.memo}</span>` : ""
         }${
@@ -152,7 +212,51 @@ export default function MapView({
         }
       </div>`;
 
-      if (isFav) {
+      const showPill = isPillZoom || isSelected;
+
+      if (showPill) {
+        const pillBg = isSelected ? "#0f172a" : isFav ? "#d97706" : fillColor;
+        const pillBorder = isSelected
+          ? "#f59e0b"
+          : isBest20
+            ? "#fbbf24"
+            : "#ffffff";
+        const rankText = c.rank ? `#${c.rank} ` : "";
+        const priceText = `${c.resolvedPrice.representativeEok}억`;
+        const badgesHtml = [
+          isBest20
+            ? `<span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:0 4px;font-size:9px;font-weight:800;line-height:14px;">BEST</span>`
+            : "",
+          isNewBuild
+            ? `<span style="background:#ecfeff;color:#0e7490;border:1px solid #06b6d4;border-radius:999px;padding:0 4px;font-size:9px;font-weight:800;line-height:14px;">신축</span>`
+            : "",
+        ]
+          .filter(Boolean)
+          .join("");
+
+        const pillIcon = L.divIcon({
+          className: "",
+          html: `<div style="position:relative;display:inline-flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);pointer-events:auto;">
+            <div style="display:inline-flex;align-items:center;gap:4px;background:${pillBg};color:#ffffff;border:${isSelected ? 2.5 : 2}px solid ${pillBorder};border-radius:999px;padding:${isSelected ? "3px 9px" : "2px 7px"};font-size:${isSelected ? 11.5 : 10.5}px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(15,23,42,0.34);letter-spacing:-0.01em;">
+              ${isFav ? `<span style="color:#fef08a;font-size:11px;line-height:1;">★</span>` : ""}
+              <span>${rankText}${priceText}</span>
+              ${badgesHtml ? `<span style="display:inline-flex;align-items:center;gap:2px;margin-left:1px;">${badgesHtml}</span>` : ""}
+            </div>
+            <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid ${pillBorder};margin-top:-1px;"></div>
+          </div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+        });
+
+        const marker = L.marker([c.lat, c.lng], {
+          icon: pillIcon,
+          zIndexOffset: isSelected ? 1000 : isFav ? 650 : isBest20 ? 350 : 100,
+        });
+        marker.bindTooltip(tooltipHtml, { direction: "top", offset: [0, -32] });
+        marker.on("click", () => onSelect(c));
+        marker.addTo(group);
+        markerMapRef.current.set(c.id, marker);
+      } else if (isFav) {
         const starBg = isSelected ? "#0f172a" : "#f59e0b";
         const starBorder = isSelected ? "#f59e0b" : "#ffffff";
         const size = isSelected ? 28 : 24;
@@ -172,11 +276,11 @@ export default function MapView({
         markerMapRef.current.set(c.id, marker);
       } else {
         const marker = L.circleMarker([c.lat, c.lng], {
-          radius: isSelected ? 11 : isBest20 ? 8.5 : 6.5,
-          color: isSelected ? "#0f172a" : isBest20 ? "#f59e0b" : "#ffffff",
-          weight: isSelected ? 3.5 : isBest20 ? 2.5 : 1.5,
+          radius: isBest20 ? 8.5 : 6.5,
+          color: isBest20 ? "#f59e0b" : "#ffffff",
+          weight: isBest20 ? 2.5 : 1.5,
           fillColor,
-          fillOpacity: isSelected ? 1 : isBest20 ? 0.94 : 0.78,
+          fillOpacity: isBest20 ? 0.94 : 0.78,
         });
         marker.bindTooltip(tooltipHtml, { direction: "top", offset: [0, -6] });
         marker.on("click", () => onSelect(c));
@@ -231,6 +335,7 @@ export default function MapView({
     focusComplexId,
     workplaces,
     onSelect,
+    isPillZoom,
   ]);
 
   const activeModeLabel = onlyCompareOnMap
@@ -243,8 +348,37 @@ export default function MapView({
     <div className="relative w-full h-[480px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
       <div ref={containerRef} className="w-full h-full" />
 
-      {/* Top-right floating active map filter controls */}
+      {/* Top-right floating active map filter & map layer controls */}
       <div className="absolute top-3 right-3 z-[400] flex flex-wrap items-center justify-end gap-1.5 max-w-[88%]">
+        <div
+          className="inline-flex items-center rounded-xl bg-white/95 backdrop-blur border border-slate-200 shadow p-0.5"
+          role="group"
+          aria-label="지도 배경 전환"
+        >
+          <button
+            type="button"
+            onClick={() => setMapType("osm")}
+            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+              mapType === "osm"
+                ? "bg-slate-900 text-white shadow-sm"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            일반지도
+          </button>
+          <button
+            type="button"
+            onClick={() => setMapType("satellite")}
+            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+              mapType === "satellite"
+                ? "bg-slate-900 text-white shadow-sm"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            위성지도
+          </button>
+        </div>
+
         <button
           type="button"
           onClick={onToggleFavoritesOnMap}
@@ -305,7 +439,16 @@ export default function MapView({
           <span className="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block" /> 근접(&lt;14억)
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-2.5 h-2.5 rounded-full border-2 border-amber-500 bg-white inline-block" /> BEST 20
+          <span className="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 border border-amber-400 text-[9px] font-extrabold">
+            BEST
+          </span>
+          BEST 20
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="px-1.5 py-0.2 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-400 text-[9px] font-extrabold">
+            신축
+          </span>
+          2020년~
         </span>
       </div>
     </div>
