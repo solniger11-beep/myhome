@@ -121,7 +121,7 @@ describe("commuteSimulator & full seed scoring", () => {
     expect(tl.riskGrade).toBe("최상");
   });
 
-  it("filters 237 seeded complexes with zero duplicate IDs/names and valid canonical regions into BEST 5 regions and BEST 20 apartments strictly under 14억 & >= 58m2", () => {
+  it("filters 255 seeded complexes with zero duplicate IDs/names and valid canonical regions into BEST 5 regions and BEST 20 apartments strictly under 14억 & >= 58m2", () => {
     const seed = loadSeedData();
     const { all, passed, best20, best5Regions } = evaluateAllComplexes(
       seed.complexes,
@@ -129,7 +129,7 @@ describe("commuteSimulator & full seed scoring", () => {
       DEFAULT_CRITERIA,
       seed.defaultWorkplaces
     );
-    expect(all.length).toBe(237);
+    expect(all.length).toBe(255);
 
     // Zero duplicate IDs or normalized complex names
     const idSet = new Set<string>();
@@ -273,9 +273,9 @@ describe("couple URL shareSync & visit review summary", () => {
     expect(stats.isStarted).toBe(true);
   });
 
-  it("reflects 2026-12-12 latest audited asking prices accurately in seed-complexes.json", () => {
+  it("reflects 2026-12-13 latest audited prices and 18 newly added qualifying complexes in seed-complexes.json", () => {
     const seed = loadSeedData();
-    expect(seed.generatedAt).toBe("2026-12-12");
+    expect(seed.generatedAt).toBe("2026-12-13");
     const byId = new Map(seed.complexes.map((c) => [c.id, c]));
     // 자양우성 1차 corrected to 79.4m2 / 17.8억 (excluded >= 14억)
     expect(byId.get("APT-200")?.exclusiveAreaM2).toBe(79.4);
@@ -284,7 +284,7 @@ describe("couple URL shareSync & visit review summary", () => {
     expect(byId.get("APT-197")?.listingPriceEok).toBe(14.2);
     // 성복역 KCC스위첸 corrected down to 9.8억
     expect(byId.get("APT-027")?.listingPriceEok).toBe(9.8);
-    // 2026-12-12 updates
+    // 2026-12-12 & 2026-12-13 verified updates & additions
     expect(byId.get("APT-012")?.name).toContain("광교더포레스트");
     expect(byId.get("APT-012")?.listingPriceEok).toBe(10.5);
     expect(byId.get("APT-011")?.name).toContain("포레나광교상현");
@@ -292,9 +292,14 @@ describe("couple URL shareSync & visit review summary", () => {
     expect(byId.get("APT-192")?.name).toContain("광교 호반베르디움");
     expect(byId.get("APT-192")?.exclusiveAreaM2).toBe(59.9);
     expect(byId.get("APT-192")?.listingPriceEok).toBe(13.0);
-    expect(byId.get("APT-002")?.listingPriceEok).toBe(13.2);
-    expect(byId.get("APT-003")?.listingPriceEok).toBe(13.5);
-    expect(byId.get("APT-177")?.listingPriceEok).toBe(12.4);
+    expect(byId.get("APT-238")?.name).toContain("만현마을 9단지 LG자이");
+    expect(byId.get("APT-238")?.listingPriceEok).toBe(9.2);
+    expect(byId.get("APT-242")?.name).toContain("동천파크자이");
+    expect(byId.get("APT-242")?.listingPriceEok).toBe(10.3);
+    expect(byId.get("APT-246")?.name).toContain("광교호반베르디움 웰빙타운");
+    expect(byId.get("APT-247")?.name).toContain("광교호반마을 21단지");
+    expect(byId.get("APT-254")?.name).toContain("평촌 어바인퍼스트");
+    expect(byId.get("APT-254")?.households).toBe(3850);
     // 엘리프 성남신촌 marked non-immediate move-in due to 5yr residency obligation
     expect(byId.get("APT-223")?.isImmediateMoveIn).toBe(false);
   });

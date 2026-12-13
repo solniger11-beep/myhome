@@ -4,6 +4,7 @@ import { NEW_7REGION_COMPLEXES } from "./new-7region-complexes.mjs";
 import { EXPANDED_REGION_COMPLEXES } from "./new-expanded-regions.mjs";
 import { NOV29_AUDIT_PATCHES } from "./nov29-audit-patches.mjs";
 import { DEC12_PRICE_UPDATES } from "./dec12-price-updates.mjs";
+import { DEC13_NEW_COMPLEXES } from "./dec13-new-complexes.mjs";
 
 const SWARM_DIR =
   "C:\\Users\\eupho\\.gemini\\antigravity\\brain\\42dc6027-d489-4f36-b17a-c73732550e44\\scratch\\swarm_work";
@@ -684,6 +685,20 @@ for (const ec of EXPANDED_REGION_COMPLEXES) {
   }
 }
 
+let addedDec13Count = 0;
+for (const dc of DEC13_NEW_COMPLEXES) {
+  const key = normalizeComplexKey(dc.name);
+  if (!existingNames.has(key) && !existingIds.has(dc.id)) {
+    seeded.push({
+      ...dc,
+      regionBucket: canonicalizeRegionBucket(dc.regionBucket, dc.regionMajor, dc.regionDetail),
+    });
+    existingNames.add(key);
+    existingIds.add(dc.id);
+    addedDec13Count++;
+  }
+}
+
 // 2026-11-29 최종 백데이터 매물가·평형·매매가능여부 전수검증 패치 적용 (35개 단지)
 let patchedNov29Count = 0;
 for (let i = 0; i < seeded.length; i++) {
@@ -740,8 +755,8 @@ fs.writeFileSync(
   OUT_FILE,
   JSON.stringify(
     {
-      generatedAt: "2026-12-12",
-      sourceSummary: `총 ${seeded.length}단지 · ${uniqueBuckets.size}개 권역 통합 (2026-12-12 최신 매물가·실거래가 ${patchedDec12Count}개 핵심단지 갱신 완료)`,
+      generatedAt: "2026-12-13",
+      sourceSummary: `총 ${seeded.length}단지 · ${uniqueBuckets.size}개 권역 통합 (2026-12-13 신규 적합 ${addedDec13Count}단지 보강 및 최신 매물가 검증 완료)`,
       defaultWorkplaces: {
         husband: {
           label: "광교 SK VIEW 레이크타워 (남편 직장)",
